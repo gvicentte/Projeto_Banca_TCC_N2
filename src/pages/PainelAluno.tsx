@@ -4,6 +4,8 @@ import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import Icon, { type IconName } from '../components/Icon';
+import PageHeader from '../components/PageHeader';
 import { useAuth } from '../context/AuthContext';
 import type { ArquivoTcc } from '../models/ArquivoTcc';
 import type { Notificacao } from '../models/Notificacao';
@@ -103,90 +105,80 @@ export default function PainelAluno() {
   }
 
   const indiceAtual = tcc ? etapaAtual[tcc.status] : 0;
-  const statusPdf = !ultimoPdf
-    ? { texto: 'Nenhum PDF enviado', classe: 'text-muted' }
+  const statusPdf: { texto: string; classe: string; icone: IconName } = !ultimoPdf
+    ? { texto: 'Nenhum PDF enviado', classe: 'status-neutro', icone: 'info-circle' }
     : ultimoPdf.status === 'APROVADO_ORIENTADOR'
-      ? { texto: `✓ PDF aprovado (v${ultimoPdf.versao})`, classe: 'text-success' }
+      ? { texto: `PDF aprovado (v${ultimoPdf.versao})`, classe: 'status-ok', icone: 'check-circle' }
       : ultimoPdf.status === 'REJEITADO'
-        ? { texto: `✗ PDF rejeitado (v${ultimoPdf.versao})`, classe: 'text-danger' }
-        : { texto: `⏳ PDF em análise (v${ultimoPdf.versao})`, classe: 'text-warning' };
+        ? { texto: `PDF rejeitado (v${ultimoPdf.versao})`, classe: 'status-erro', icone: 'x-circle' }
+        : { texto: `PDF em análise (v${ultimoPdf.versao})`, classe: 'status-pendente', icone: 'hourglass-split' };
 
   return (
     <div>
-      <div className="mb-4">
-        <h1 className="h3 fw-bold text-dark mb-1">Olá, {primeiroNome}</h1>
-        <p className="text-secondary mb-0">Acompanhe o andamento do seu TCC.</p>
-      </div>
+      <PageHeader eyebrow="Área do aluno" title={`Olá, ${primeiroNome}.`} subtitle="Acompanhe o andamento do seu TCC." />
 
       {erro && <Alert variant="danger">{erro}</Alert>}
 
       {!tcc ? (
-        <div className="card shadow-sm border-0 mb-4 rounded-3">
-          <div className="card-body p-4 text-center">
-            <div style={{ fontSize: '2.5rem' }}>📝</div>
-            <h2 className="h5 fw-bold mt-2">Você ainda não cadastrou seu TCC</h2>
-            <p className="text-secondary">
-              Cadastre o título, o resumo e escolha seu orientador para começar.
-            </p>
+        <Card className="mb-4">
+          <div className="vazio">
+            <div className="vazio-icone">
+              <Icon name="journal-text" />
+            </div>
+            <h2 className="h5 fw-semibold">Você ainda não cadastrou seu TCC</h2>
+            <p className="text-secondary">Cadastre o título, o resumo e escolha seu orientador para começar.</p>
             <Button variant="primary" onClick={() => navigate('/meu-tcc')}>
               Cadastrar TCC
             </Button>
           </div>
-        </div>
+        </Card>
       ) : (
         <>
-          <div className="card shadow-sm border-0 mb-4 rounded-3">
-            <div className="card-body p-4">
-              <div className="d-flex justify-content-between align-items-start mb-2">
-                <span className="text-secondary small fw-medium text-uppercase">Meu TCC</span>
-                <Badge variant={varianteStatusTcc[tcc.status]}>{tcc.status}</Badge>
-              </div>
-              <h2 className="h4 fw-bold text-dark mb-2">{tcc.titulo}</h2>
-              <p className="text-secondary small mb-4">
-                Orientador: <span className="text-dark fw-medium">{orientacao.orientador}</span>
-                {orientacao.coorientador && (
-                  <>
-                    {' · '}Coorientação:{' '}
-                    <span className="text-dark fw-medium">{orientacao.coorientador}</span>
-                  </>
-                )}
-              </p>
-
-              <hr className="text-light" />
-
-              <div className="stepper-container pt-3">
-                <div
-                  className="position-absolute w-100"
-                  style={{ height: '2px', backgroundColor: '#e2e8f0', top: '32px', zIndex: 1 }}
-                />
-                {etapas.map((etapa, i) => {
-                  const concluida = i < indiceAtual;
-                  const ativa = i === indiceAtual;
-                  return (
-                    <div className="stepper-step" key={etapa}>
-                      <div className={`stepper-circle ${concluida ? 'completed' : ativa ? 'active' : 'pending'}`}>
-                        {concluida ? '✓' : i + 1}
-                      </div>
-                      <span className={`stepper-label ${ativa ? 'active' : concluida ? '' : 'text-muted'}`}>
-                        {etapa}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
+          <section className="hero-tcc" aria-label="Meu TCC">
+            <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+              <span className="eyebrow">Meu TCC</span>
+              <Badge variant={varianteStatusTcc[tcc.status]}>{tcc.status}</Badge>
             </div>
-          </div>
+            <h2 className="hero-tcc-titulo">{tcc.titulo}</h2>
+            <p className="hero-tcc-meta mb-0">
+              Orientação: <strong>{orientacao.orientador}</strong>
+              {orientacao.coorientador && (
+                <>
+                  {' · '}Coorientação: <strong>{orientacao.coorientador}</strong>
+                </>
+              )}
+            </p>
 
-          <div className="row g-4 mb-4">
+            <ol className="stepper-container list-unstyled mb-0" aria-label="Etapas do TCC">
+              <li className="stepper-trilho" aria-hidden="true" />
+              {etapas.map((etapa, i) => {
+                const concluida = i < indiceAtual;
+                const ativa = i === indiceAtual;
+                return (
+                  <li className="stepper-step" key={etapa} aria-current={ativa ? 'step' : undefined}>
+                    <div className={`stepper-circle ${concluida ? 'completed' : ativa ? 'active' : 'pending'}`}>
+                      {concluida ? <Icon name="check-lg" label="Concluída" /> : String(i + 1).padStart(2, '0')}
+                    </div>
+                    <span className={`stepper-label ${ativa ? 'active' : concluida ? 'concluida' : ''}`}>{etapa}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+
+          <div className="row g-3 mb-4">
             <div className="col-12 col-md-4">
-              <div className="card shadow-sm border-0 rounded-3 h-100 p-4">
-                <span className="text-secondary small fw-medium">Prazo pré-banca</span>
-                <div className="h2 fw-bold text-dark my-2">
+              <div className="prazo-card">
+                <span className="eyebrow">Prazo pré-banca</span>
+                <div className="prazo-numero numeral">
                   {periodo ? formatarData(periodo.prazoEnvioPreBanca) : '—'}
                 </div>
-                <div className={`small fw-medium mt-auto ${statusPdf.classe}`}>{statusPdf.texto}</div>
+                <span className={`status-linha mt-auto ${statusPdf.classe}`}>
+                  <Icon name={statusPdf.icone} />
+                  {statusPdf.texto}
+                </span>
                 {tcc.status === 'EM_ANDAMENTO' && (
-                  <div className="mt-2">
+                  <div className="mt-3">
                     <Button variant="outline-primary" size="sm" onClick={() => navigate('/envio-pdf')}>
                       Enviar PDF
                     </Button>
@@ -196,22 +188,22 @@ export default function PainelAluno() {
             </div>
 
             <div className="col-12 col-md-4">
-              <div className="card shadow-sm border-0 rounded-3 h-100 p-4">
-                <span className="text-secondary small fw-medium">Janela de agendamento</span>
-                <div className="h2 fw-bold text-dark my-2">
+              <div className="prazo-card">
+                <span className="eyebrow">Janela de agendamento</span>
+                <div className="prazo-numero numeral">
                   {periodo
-                    ? `${formatarData(periodo.inicioAgendamento).slice(0, 5)} – ${formatarData(periodo.fimAgendamento).slice(0, 5)}`
+                    ? `${formatarData(periodo.inicioAgendamento).slice(0, 5)}–${formatarData(periodo.fimAgendamento).slice(0, 5)}`
                     : '—'}
                 </div>
                 <div className="mt-auto">
                   <Button
                     variant="primary"
                     size="sm"
-                    className="px-3"
                     disabled={tcc.status !== 'APTO_BANCA'}
                     onClick={() => navigate('/solicitar-banca')}
                   >
                     Solicitar banca
+                    <Icon name="arrow-right" className="ms-2" />
                   </Button>
                   {tcc.status === 'EM_ANDAMENTO' && (
                     <div className="small text-muted mt-2">Disponível após a aprovação do PDF.</div>
@@ -221,9 +213,9 @@ export default function PainelAluno() {
             </div>
 
             <div className="col-12 col-md-4">
-              <div className="card shadow-sm border-0 rounded-3 h-100 p-4">
-                <span className="text-secondary small fw-medium">Prazo versão final</span>
-                <div className="h2 fw-bold text-dark my-2">
+              <div className="prazo-card">
+                <span className="eyebrow">Prazo versão final</span>
+                <div className="prazo-numero numeral">
                   {periodo ? formatarData(periodo.prazoEnvioVersaoFinal) : '—'}
                 </div>
                 <span className="text-muted small mt-auto">Após a defesa</span>
@@ -233,26 +225,26 @@ export default function PainelAluno() {
         </>
       )}
 
-      <Card title="Notificações recentes" className="border-0">
+      <Card title="Notificações recentes">
         {notificacoes.length === 0 ? (
           <p className="text-muted small mb-0">Nenhuma notificação por enquanto.</p>
         ) : (
-          <div className="list-group list-group-flush">
-            {notificacoes.map((n, index) => (
-              <div
-                key={n.id}
-                className={`d-flex justify-content-between align-items-center gap-3 py-3 ${
-                  index !== notificacoes.length - 1 ? 'border-bottom' : ''
-                }`}
-              >
-                <div className="d-flex align-items-center gap-2">
-                  <span>{n.tipo === 'ENVIO_ARQUIVO' || n.tipo === 'RESULTADO' ? '✓' : '📅'}</span>
-                  <span className={`small ${n.lida ? 'text-secondary' : 'text-dark fw-medium'}`}>{n.mensagem}</span>
-                </div>
-                <span className="text-muted small text-nowrap">{formatarDataHora(n.enviadaEm)}</span>
-              </div>
-            ))}
-          </div>
+          <ul className="lista-notificacoes">
+            {notificacoes.map((n) => {
+              const positiva = n.tipo === 'ENVIO_ARQUIVO' || n.tipo === 'RESULTADO';
+              return (
+                <li key={n.id}>
+                  <div className="d-flex align-items-start gap-3">
+                    <span className={`notificacao-icone ${positiva ? 'positivo' : ''}`}>
+                      <Icon name={positiva ? 'check-lg' : n.tipo === 'CONVITE' ? 'people' : 'clock'} />
+                    </span>
+                    <span className={`small pt-1 ${n.lida ? 'text-secondary' : 'fw-medium'}`}>{n.mensagem}</span>
+                  </div>
+                  <span className="text-muted small text-nowrap pt-1">{formatarDataHora(n.enviadaEm)}</span>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </Card>
     </div>

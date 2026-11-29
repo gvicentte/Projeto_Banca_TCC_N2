@@ -5,6 +5,7 @@ import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import Input from '../components/Input';
+import PageHeader from '../components/PageHeader';
 import Select, { type SelectOption } from '../components/Select';
 import TextArea from '../components/TextArea';
 import { useAuth } from '../context/AuthContext';
@@ -27,6 +28,13 @@ interface FormTcc {
 }
 
 type ErrosForm = Partial<Record<keyof FormTcc, string>>;
+
+const passos = [
+  'Cadastre o título, o resumo e o orientador.',
+  'Envie o PDF da pré-banca na tela de envio.',
+  'O orientador aprova ou rejeita a versão enviada.',
+  'Com a versão aprovada, o TCC fica apto e você pode solicitar a banca.',
+];
 
 const formVazio: FormTcc = {
   titulo: '',
@@ -174,17 +182,16 @@ export default function CadastroTcc() {
 
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
-        <div>
-          <h1 className="h3 fw-bold text-dark mb-1">{tcc ? 'Meu TCC' : 'Cadastrar TCC'}</h1>
-          <p className="text-secondary mb-0">
-            {tcc
-              ? 'Consulte e atualize as informações do seu trabalho.'
-              : 'Preencha os dados do trabalho e escolha seu orientador.'}
-          </p>
-        </div>
-        {tcc && <Badge variant={varianteStatusTcc[tcc.status]}>{tcc.status}</Badge>}
-      </div>
+      <PageHeader
+        eyebrow="Área do aluno · 01"
+        title={tcc ? 'Meu TCC' : 'Cadastrar TCC'}
+        subtitle={
+          tcc
+            ? 'Consulte e atualize as informações do seu trabalho.'
+            : 'Preencha os dados do trabalho e escolha seu orientador.'
+        }
+        actions={tcc && <Badge variant={varianteStatusTcc[tcc.status]}>{tcc.status}</Badge>}
+      />
 
       {mensagem && (
         <Alert variant={mensagem.tipo} onClose={() => setMensagem(null)}>
@@ -194,7 +201,7 @@ export default function CadastroTcc() {
 
       <div className="row g-4">
         <div className="col-12 col-lg-8">
-          <Card className="border-0">
+          <Card>
             <form onSubmit={salvar} noValidate>
               <Input
                 label="Título"
@@ -270,17 +277,19 @@ export default function CadastroTcc() {
         </div>
 
         <div className="col-12 col-lg-4">
-          <Card title="Como funciona" className="border-0">
-            <ol className="small text-secondary ps-3 mb-0">
-              <li className="mb-2">Cadastre o título, o resumo e o orientador.</li>
-              <li className="mb-2">Envie o PDF da pré-banca na tela de envio.</li>
-              <li className="mb-2">O orientador aprova ou rejeita a versão enviada.</li>
-              <li>Com a versão aprovada, o TCC fica apto e você pode solicitar a banca.</li>
+          <Card title="Como funciona">
+            <ol className="list-unstyled mb-0 d-flex flex-column gap-3">
+              {passos.map((passo, i) => (
+                <li key={passo} className="d-flex gap-3">
+                  <span className="numeral text-primary fs-4 lh-1">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="small text-secondary">{passo}</span>
+                </li>
+              ))}
             </ol>
             {orientacaoBloqueada && (
-              <p className="small text-muted mt-3 mb-0">
+              <div className="callout small mt-4">
                 O orientador e o período não podem mais ser alterados após a aprovação do PDF.
-              </p>
+              </div>
             )}
           </Card>
         </div>

@@ -21,11 +21,12 @@ export default function Button({
   variant = 'primary',
   size,
   type = 'button',
+  className = '',
   ...props
 }: ButtonProps) {
   const sizeClass = size ? `btn-${size}` : '';
   return (
-    <button type={type} className={`btn btn-${variant} ${sizeClass}`} {...props}>
+    <button type={type} className={`btn btn-${variant} ${sizeClass} ${className}`.trim()} {...props}>
       {children}
     </button>
   );

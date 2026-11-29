@@ -1,127 +1,74 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import type { PerfilUsuario } from '../models/Usuario';
+import Icon, { type IconName } from './Icon';
+import Logo from './Logo';
+
+interface ItemMenu {
+  rota: string;
+  rotulo: string;
+  icone: IconName;
+}
+
+const menus: Record<PerfilUsuario, ItemMenu[]> = {
+  ALUNO: [
+    { rota: '/painel-aluno', rotulo: 'Início', icone: 'house' },
+    { rota: '/meu-tcc', rotulo: 'Meu TCC', icone: 'journal-text' },
+    { rota: '/envio-pdf', rotulo: 'Envio do PDF', icone: 'cloud-arrow-up' },
+    { rota: '/solicitar-banca', rotulo: 'Solicitar banca', icone: 'calendar-plus' },
+  ],
+  PROFESSOR: [
+    { rota: '/agenda-bancas', rotulo: 'Agenda de bancas', icone: 'calendar-week' },
+    { rota: '/aprovacao-pdf', rotulo: 'Orientandos e PDFs', icone: 'people' },
+    { rota: '/avaliacao-banca', rotulo: 'Avaliação da banca', icone: 'clipboard-check' },
+  ],
+  COORDENADOR: [
+    { rota: '/agenda-bancas', rotulo: 'Agenda de bancas', icone: 'calendar-week' },
+    { rota: '/salas', rotulo: 'Salas', icone: 'door-open' },
+    { rota: '/periodos', rotulo: 'Períodos letivos', icone: 'calendar-range' },
+    { rota: '/professores', rotulo: 'Professores', icone: 'person-badge' },
+  ],
+};
+
+const rotuloPerfil: Record<PerfilUsuario, string> = {
+  ALUNO: 'Área do aluno',
+  PROFESSOR: 'Área do professor',
+  COORDENADOR: 'Coordenação',
+};
 
 export default function Sidebar() {
   const location = useLocation();
   const { user } = useAuth();
-
-  const perfil = user?.perfil || 'ALUNO';
+  const perfil = user?.perfil ?? 'ALUNO';
 
   return (
     <aside className="sidebar">
-      <Link to="/" className="sidebar-brand">
-        <span style={{ fontSize: '1.5rem' }}>🎓</span>
-        <span>BancaTCC</span>
+      <Link to="/" className="sidebar-brand" aria-label="BancaTCC, página inicial">
+        <Logo />
       </Link>
 
-      <ul className="sidebar-nav">
-        {perfil === 'ALUNO' && (
-          <>
-            <li className="sidebar-item">
-              <Link
-                to="/painel-aluno"
-                className={`sidebar-link ${location.pathname === '/painel-aluno' ? 'active' : ''}`}
-              >
-                <span>🏠</span> Início
-              </Link>
-            </li>
-            <li className="sidebar-item">
-              <Link
-                to="/meu-tcc"
-                className={`sidebar-link ${location.pathname === '/meu-tcc' ? 'active' : ''}`}
-              >
-                <span>📝</span> Meu TCC
-              </Link>
-            </li>
-            <li className="sidebar-item">
-              <Link
-                to="/envio-pdf"
-                className={`sidebar-link ${location.pathname === '/envio-pdf' ? 'active' : ''}`}
-              >
-                <span>📄</span> Envio do PDF
-              </Link>
-            </li>
-            <li className="sidebar-item">
-              <Link
-                to="/solicitar-banca"
-                className={`sidebar-link ${location.pathname === '/solicitar-banca' ? 'active' : ''}`}
-              >
-                <span>📅</span> Solicitar banca
-              </Link>
-            </li>
-          </>
-        )}
+      <nav aria-label="Menu principal" className="d-flex flex-column flex-grow-1">
+        <span className="sidebar-section">{rotuloPerfil[perfil]}</span>
+        <ul className="sidebar-nav">
+          {menus[perfil].map((item) => {
+            const ativo = location.pathname === item.rota;
+            return (
+              <li className="sidebar-item" key={item.rota}>
+                <Link
+                  to={item.rota}
+                  className={`sidebar-link ${ativo ? 'active' : ''}`}
+                  aria-current={ativo ? 'page' : undefined}
+                >
+                  <Icon name={item.icone} />
+                  {item.rotulo}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
 
-        {perfil === 'PROFESSOR' && (
-          <>
-            <li className="sidebar-item">
-              <Link
-                to="/agenda-bancas"
-                className={`sidebar-link ${location.pathname === '/agenda-bancas' ? 'active' : ''}`}
-              >
-                <span>🏠</span> Início
-              </Link>
-            </li>
-            <li className="sidebar-item">
-              <Link
-                to="/aprovacao-pdf"
-                className={`sidebar-link ${location.pathname === '/aprovacao-pdf' ? 'active' : ''}`}
-              >
-                <span>👥</span> Orientandos / PDFs
-              </Link>
-            </li>
-            <li className="sidebar-item">
-              <Link
-                to="/avaliacao-banca"
-                className={`sidebar-link ${location.pathname === '/avaliacao-banca' ? 'active' : ''}`}
-              >
-                <span>📋</span> Avaliação da banca
-              </Link>
-            </li>
-          </>
-        )}
-
-        {perfil === 'COORDENADOR' && (
-          <>
-            <li className="sidebar-item">
-              <Link
-                to="/agenda-bancas"
-                className={`sidebar-link ${location.pathname === '/agenda-bancas' ? 'active' : ''}`}
-              >
-                <span>📅</span> Agenda de bancas
-              </Link>
-            </li>
-            <li className="sidebar-item">
-              <Link
-                to="/salas"
-                className={`sidebar-link ${location.pathname === '/salas' ? 'active' : ''}`}
-              >
-                <span>🚪</span> Salas
-              </Link>
-            </li>
-            <li className="sidebar-item">
-              <Link
-                to="/periodos"
-                className={`sidebar-link ${location.pathname === '/periodos' ? 'active' : ''}`}
-              >
-                <span>🗓️</span> Períodos letivos
-              </Link>
-            </li>
-            <li className="sidebar-item">
-              <Link
-                to="/professores"
-                className={`sidebar-link ${location.pathname === '/professores' ? 'active' : ''}`}
-              >
-                <span>👨‍🏫</span> Professores / Usuários
-              </Link>
-            </li>
-          </>
-        )}
-      </ul>
-
-      <div className="sidebar-footer">
-        <span>v1.0 · Protótipo</span>
-      </div>
+      <div className="sidebar-footer">BancaTCC · v1.0</div>
     </aside>
   );
 }

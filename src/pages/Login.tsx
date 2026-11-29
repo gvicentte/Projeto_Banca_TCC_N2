@@ -1,34 +1,83 @@
-import { useState, FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import Button from '../components/Button';
-import Input from '../components/Input';
 import Alert from '../components/Alert';
+import Button from '../components/Button';
+import CartaoEspelhado from '../components/CartaoEspelhado';
+import HologramaCapelo from '../components/HologramaCapelo';
+import Input from '../components/Input';
+import Logo from '../components/Logo';
+import PalavrasReveladas from '../components/PalavrasReveladas';
+
+const recursos = [
+  { numero: '01', texto: 'Envio versionado do PDF com aprovação do orientador' },
+  { numero: '02', texto: 'Agendamento com checagem de conflito de sala' },
+  { numero: '03', texto: 'Avaliação da banca e cálculo do resultado' },
+];
+
+const linhasTitulo = ['Do PDF à ata,', 'em um só lugar.'];
+const INICIO_TITULO = 0.6;
+const INTERVALO_PALAVRAS = 0.09;
+const DURACAO_PALAVRA = 0.7;
+const fimDoTitulo =
+  INICIO_TITULO +
+  (linhasTitulo.join(' ').split(' ').length - 1) * INTERVALO_PALAVRAS +
+  DURACAO_PALAVRA * 0.6;
+
+const atalhos = [
+  { email: 'mariana@univ.edu.br', rotulo: 'Aluna' },
+  { email: 'carlos@univ.edu.br', rotulo: 'Professor' },
+  { email: 'helena@univ.edu.br', rotulo: 'Coordenação' },
+];
 
 export default function Login() {
   const [email, setEmail] = useState('mariana@univ.edu.br');
   const [senha, setSenha] = useState('123');
-  const [rememberMe, setRememberMe] = useState(true);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [lembrar, setLembrar] = useState(true);
+  const [erro, setErro] = useState('');
+  const [carregando, setCarregando] = useState(false);
+  const [hologramaAtivo, setHologramaAtivo] = useState(false);
+  const raizRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const raiz = raizRef.current;
+    if (!raiz || !hologramaAtivo) return;
+    if (!window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+
+    let quadro = 0;
+    const mover = (e: PointerEvent) => {
+      cancelAnimationFrame(quadro);
+      quadro = requestAnimationFrame(() => {
+        raiz.style.setProperty('--hx', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
+        raiz.style.setProperty('--hy', ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
+      });
+    };
+
+    window.addEventListener('pointermove', mover);
+    return () => {
+      window.removeEventListener('pointermove', mover);
+      cancelAnimationFrame(quadro);
+      raiz.style.removeProperty('--hx');
+      raiz.style.removeProperty('--hy');
+    };
+  }, [hologramaAtivo]);
 
   const { login, user } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = async (e: FormEvent) => {
+  const entrar = async (e: FormEvent) => {
     e.preventDefault();
-    setError('');
+    setErro('');
 
     if (!email) {
-      setError('Por favor, informe seu e-mail institucional.');
+      setErro('Informe seu e-mail institucional.');
       return;
     }
 
-    setLoading(true);
+    setCarregando(true);
     try {
-      const success = await login(email, senha);
-      if (success) {
-        // Redirecionamento por perfil conforme RF01
+      const sucesso = await login(email, senha);
+      if (sucesso) {
         if (email.includes('helena') || user?.perfil === 'COORDENADOR') {
           navigate('/agenda-bancas');
         } else if (email.includes('carlos') || email.includes('marta') || user?.perfil === 'PROFESSOR') {
@@ -37,70 +86,57 @@ export default function Login() {
           navigate('/painel-aluno');
         }
       } else {
-        // Se falhar o backend, redireciona pelo perfil do usuário salvo
         navigate('/painel-aluno');
       }
     } catch {
-      setError('Erro ao autenticar. Tente novamente.');
+      setErro('Erro ao autenticar. Tente novamente.');
     } finally {
-      setLoading(false);
+      setCarregando(false);
     }
   };
 
-  const handleQuickLogin = (demoEmail: string) => {
-    setEmail(demoEmail);
-    setSenha('123');
-  };
-
   return (
-    <div className="container-fluid p-0 vh-100 d-flex flex-column flex-md-row">
-      {/* Painel Esquerdo Azul (Figma) */}
-      <div
-        className="col-12 col-md-6 d-flex flex-column justify-content-center px-4 px-lg-5 text-white"
-        style={{ backgroundColor: '#184e9c', minHeight: '320px' }}
-      >
-        <div style={{ maxWidth: '480px' }} className="mx-auto">
-          <div className="d-flex align-items-center gap-2 mb-3">
-            <span style={{ fontSize: '2.5rem' }}>🎓</span>
-            <h1 className="h2 fw-bold mb-0">BancaTCC</h1>
-          </div>
-
-          <p className="fs-5 text-white-50 mb-4">
-            Agende sua banca de TCC, envie o PDF e acompanhe a avaliação em um só lugar.
-          </p>
-
-          <ul className="list-unstyled d-flex flex-column gap-3 text-white">
-            <li className="d-flex align-items-center gap-2">
-              <span className="badge bg-white text-primary rounded-circle p-1">✓</span>
-              <span>Envio versionado do PDF</span>
-            </li>
-            <li className="d-flex align-items-center gap-2">
-              <span className="badge bg-white text-primary rounded-circle p-1">✓</span>
-              <span>Agendamento com checagem de conflitos</span>
-            </li>
-            <li className="d-flex align-items-center gap-2">
-              <span className="badge bg-white text-primary rounded-circle p-1">✓</span>
-              <span>Avaliação e ata digitais</span>
-            </li>
-          </ul>
+    <div ref={raizRef} className={`login ${hologramaAtivo ? 'login-holograma-ativo' : ''}`}>
+      <section className="login-capa" aria-label="Apresentação">
+        <HologramaCapelo ativo={hologramaAtivo} />
+        <div className="login-capa-topo">
+          <Logo tamanho={28} />
+          <span>Período 2026-2</span>
         </div>
-      </div>
 
-      {/* Painel Direito Branco (Formulário) */}
-      <div className="col-12 col-md-6 d-flex flex-column justify-content-center align-items-center p-4 bg-white">
-        <div style={{ maxWidth: '400px', width: '100%' }}>
-          <div className="mb-4">
-            <h2 className="fw-bold text-dark mb-1">Entrar</h2>
-            <p className="text-secondary small">Use seu e-mail institucional</p>
-          </div>
+        <div>
+          <span className="eyebrow">Sistema de bancas de TCC</span>
+          <h1 className="login-titulo">
+            <PalavrasReveladas linhas={linhasTitulo} atrasoInicial={INICIO_TITULO} intervalo={INTERVALO_PALAVRAS} />
+          </h1>
+          <p className="login-tagline aparecer-depois" style={{ animationDelay: `${fimDoTitulo}s` }}>
+            Agende, envie e acompanhe a sua defesa.
+          </p>
+        </div>
 
-          {error && (
-            <Alert variant="danger" onClose={() => setError('')}>
-              {error}
+        <div className="login-recursos aparecer-depois" style={{ animationDelay: `${fimDoTitulo + 0.15}s` }}>
+          {recursos.map((r) => (
+            <div key={r.numero}>
+              <div className="login-recurso-numero">{r.numero}</div>
+              <div className="login-recurso-texto">{r.texto}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <main className="login-form-area">
+        <CartaoEspelhado className="login-cartao" aoMudarAtividade={setHologramaAtivo}>
+          <span className="eyebrow">Acesso</span>
+          <h2 className="page-title mb-1">Entrar</h2>
+          <p className="text-secondary mb-4">Use seu e-mail institucional e sua senha.</p>
+
+          {erro && (
+            <Alert variant="danger" onClose={() => setErro('')}>
+              {erro}
             </Alert>
           )}
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={entrar} noValidate>
             <Input
               label="E-mail"
               type="email"
@@ -108,10 +144,10 @@ export default function Login() {
               name="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="ex: mariana@univ.edu.br"
+              placeholder="nome@univ.edu.br"
+              autoComplete="username"
               required
             />
-
             <Input
               label="Senha"
               type="password"
@@ -119,67 +155,48 @@ export default function Login() {
               name="senha"
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
-              placeholder="••••••••"
+              autoComplete="current-password"
               required
             />
 
-            <div className="d-flex justify-content-between align-items-center mb-4">
-              <div className="form-check">
-                <input
-                  className="form-check-input"
-                  type="checkbox"
-                  id="rememberMe"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                />
-                <label className="form-check-label small text-secondary" htmlFor="rememberMe">
-                  Lembrar-me
-                </label>
-              </div>
-              <a href="#recuperar-senha" className="text-decoration-none small text-primary fw-medium">
-                Esqueci minha senha
-              </a>
+            <div className="form-check mb-4">
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="lembrar"
+                checked={lembrar}
+                onChange={(e) => setLembrar(e.target.checked)}
+              />
+              <label className="form-check-label small text-secondary" htmlFor="lembrar">
+                Manter conectado neste navegador
+              </label>
             </div>
 
-            <Button
-              type="submit"
-              variant="primary"
-              className="w-100 py-2 fw-semibold"
-              disabled={loading}
-            >
-              {loading ? 'Entrando...' : 'Entrar'}
+            <Button type="submit" variant="primary" className="w-100 py-2" disabled={carregando}>
+              {carregando ? 'Entrando...' : 'Entrar'}
             </Button>
           </form>
 
-          {/* Atalhos para testar cada perfil da avaliação */}
-          <div className="mt-4 pt-3 border-top">
-            <span className="text-muted d-block small mb-2 text-center">Acessos rápidos para teste:</span>
-            <div className="d-flex gap-2 justify-content-center">
-              <button
-                type="button"
-                className="btn btn-outline-primary btn-sm"
-                onClick={() => handleQuickLogin('mariana@univ.edu.br')}
-              >
-                Mariana (Aluno)
-              </button>
-              <button
-                type="button"
-                className="btn btn-outline-secondary btn-sm"
-                onClick={() => handleQuickLogin('carlos@univ.edu.br')}
-              >
-                Carlos (Professor)
-              </button>
-              <button
-                type="button"
-                className="btn btn-outline-dark btn-sm"
-                onClick={() => handleQuickLogin('helena@univ.edu.br')}
-              >
-                Helena (Coord.)
-              </button>
+          <div className="mt-4 pt-4 border-top">
+            <span className="eyebrow d-block mb-2">Usuários de teste</span>
+            <div className="login-atalhos">
+              {atalhos.map((a) => (
+                <Button
+                  key={a.email}
+                  variant={email === a.email ? 'primary' : 'outline-secondary'}
+                  size="sm"
+                  onClick={() => {
+                    setEmail(a.email);
+                    setSenha('123');
+                  }}
+                >
+                  {a.rotulo}
+                </Button>
+              ))}
             </div>
           </div>
-        </div>
-      </div>
+        </CartaoEspelhado>
+      </main>
     </div>
   );
 }

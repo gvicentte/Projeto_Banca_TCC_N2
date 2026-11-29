@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
+import Icon from '../components/Icon';
 import Input from '../components/Input';
+import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
 import Select from '../components/Select';
 import Table, { type Column } from '../components/Table';
@@ -272,10 +274,14 @@ export default function AgendaBancas() {
 
   const contar = (...status: StatusBanca[]) => linhas.filter((l) => status.includes(l.banca.status)).length;
   const metricas = [
-    { rotulo: 'Solicitadas', valor: contar('SOLICITADA', 'REAGENDADA'), classe: 'text-warning' },
-    { rotulo: 'Confirmadas', valor: contar('CONFIRMADA'), classe: 'text-primary' },
-    { rotulo: 'Realizadas', valor: contar('REALIZADA'), classe: 'text-success' },
-    { rotulo: 'Conflitos', valor: linhas.filter((l) => l.conflito).length, classe: 'text-danger' },
+    { rotulo: 'Aguardando confirmação', valor: contar('SOLICITADA', 'REAGENDADA'), classe: 'metric-card-destaque' },
+    { rotulo: 'Confirmadas', valor: contar('CONFIRMADA'), classe: '' },
+    { rotulo: 'Realizadas', valor: contar('REALIZADA'), classe: '' },
+    {
+      rotulo: 'Conflitos de sala',
+      valor: linhas.filter((l) => l.conflito).length,
+      classe: linhas.some((l) => l.conflito) ? 'metric-card-alerta' : '',
+    },
   ];
 
   const colunas: Column<LinhaAgenda>[] = [
@@ -297,7 +303,12 @@ export default function AgendaBancas() {
       render: (l) => (
         <span className="small">
           {nomeDaSala(l.sala)}
-          {l.conflito && <div className="text-danger fw-semibold">⚠️ Sala ocupada</div>}
+          {l.conflito && (
+            <div className="status-linha status-erro">
+              <Icon name="exclamation-triangle" />
+              Sala ocupada
+            </div>
+          )}
         </span>
       ),
     },
@@ -354,12 +365,30 @@ export default function AgendaBancas() {
 
   return (
     <div>
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-        <h1 className="h3 fw-bold text-dark mb-0">Agenda de bancas{periodo ? ` — ${periodo.descricao}` : ''}</h1>
+      <PageHeader
+        eyebrow={ehCoordenador ? 'Coordenação' : 'Área do professor'}
+        title="Agenda de bancas"
+        subtitle={periodo ? `Período ${periodo.descricao} · confirme, reagende ou cancele as defesas.` : undefined}
+      />
 
+      <div className="row g-3 mb-4">
+        {metricas.map((m) => (
+          <div className="col-6 col-lg-3" key={m.rotulo}>
+            <div className={`metric-card ${m.classe}`}>
+              <span className="eyebrow">{m.rotulo}</span>
+              <div className="metric-number">{String(m.valor).padStart(2, '0')}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <span className="eyebrow">{filtradas.length} banca(s)</span>
         <div className="d-flex flex-wrap align-items-center gap-2">
           <div className="input-group input-group-sm" style={{ width: '240px' }}>
-            <span className="input-group-text bg-white border-end-0">🔍</span>
+            <span className="input-group-text bg-white border-end-0">
+              <Icon name="search" />
+            </span>
             <input
               type="text"
               className="form-control border-start-0"
@@ -382,6 +411,7 @@ export default function AgendaBancas() {
             ))}
           </select>
           <Button variant="outline-secondary" size="sm" onClick={exportarCsv} disabled={linhas.length === 0}>
+            <Icon name="download" className="me-1" />
             Exportar CSV
           </Button>
         </div>
@@ -393,18 +423,7 @@ export default function AgendaBancas() {
         </Alert>
       )}
 
-      <div className="row g-4 mb-4">
-        {metricas.map((m) => (
-          <div className="col-6 col-lg-3" key={m.rotulo}>
-            <div className="metric-card shadow-sm">
-              <span className="text-secondary small fw-medium">{m.rotulo}</span>
-              <div className={`metric-number ${m.classe}`}>{m.valor}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="card shadow-sm border-0 rounded-3">
+      <div className="card">
         {carregando ? (
           <div className="d-flex justify-content-center py-5">
             <div className="spinner-border text-primary" role="status">

@@ -4,6 +4,8 @@ import Card from '../components/Card';
 import Modal from '../components/Modal';
 import Input from '../components/Input';
 import Alert from '../components/Alert';
+import Icon from '../components/Icon';
+import PageHeader from '../components/PageHeader';
 
 interface SalaItem {
   id: number;
@@ -50,15 +52,17 @@ export default function Salas() {
 
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <h1 className="h3 fw-bold text-dark mb-1">Gestão de Salas</h1>
-          <p className="text-secondary mb-0">Controle de capacidade e recursos para defesas presenciais</p>
-        </div>
-        <Button variant="primary" onClick={() => setModalAberto(true)}>
-          + Nova Sala
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Coordenação · Cadastros"
+        title="Salas"
+        subtitle="Capacidade e recursos das salas usadas nas defesas presenciais."
+        actions={
+          <Button variant="primary" onClick={() => setModalAberto(true)}>
+            <Icon name="plus-lg" className="me-1" />
+            Nova sala
+          </Button>
+        }
+      />
 
       {feedback && (
         <Alert variant="success" onClose={() => setFeedback(null)}>
@@ -66,7 +70,7 @@ export default function Salas() {
         </Alert>
       )}
 
-      <Card title="Salas Cadastradas" className="border-0">
+      <Card title="Salas Cadastradas">
         <div className="table-responsive">
           <table className="table table-hover align-middle mb-0">
             <thead className="table-light">

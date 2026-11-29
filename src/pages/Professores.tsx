@@ -4,6 +4,8 @@ import Card from '../components/Card';
 import Modal from '../components/Modal';
 import Input from '../components/Input';
 import Alert from '../components/Alert';
+import Icon from '../components/Icon';
+import PageHeader from '../components/PageHeader';
 import type { TitulacaoProfessor } from '../models/Professor';
 
 interface ProfessorItem {
@@ -85,15 +87,17 @@ export default function Professores() {
 
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <h1 className="h3 fw-bold text-dark mb-1">Gestão de Docentes e Avaliadores</h1>
-          <p className="text-secondary mb-0">Controle do corpo docente, orientadores e membros externos de bancas</p>
-        </div>
-        <Button variant="primary" onClick={() => setModalAberto(true)}>
-          + Novo Professor
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Coordenação · Cadastros"
+        title="Professores"
+        subtitle="Orientadores e membros de banca, incluindo avaliadores externos."
+        actions={
+          <Button variant="primary" onClick={() => setModalAberto(true)}>
+            <Icon name="plus-lg" className="me-1" />
+            Novo professor
+          </Button>
+        }
+      />
 
       {feedback && (
         <Alert variant="success" onClose={() => setFeedback(null)}>
@@ -101,7 +105,7 @@ export default function Professores() {
         </Alert>
       )}
 
-      <Card title="Corpo Docente e Membros de Banca" className="border-0">
+      <Card title="Corpo Docente e Membros de Banca">
         <div className="table-responsive">
           <table className="table table-hover align-middle mb-0">
             <thead className="table-light">

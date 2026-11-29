@@ -4,6 +4,8 @@ import Card from '../components/Card';
 import Modal from '../components/Modal';
 import Input from '../components/Input';
 import Alert from '../components/Alert';
+import Icon from '../components/Icon';
+import PageHeader from '../components/PageHeader';
 
 interface PeriodoItem {
   id: number;
@@ -63,15 +65,17 @@ export default function Periodos() {
 
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <h1 className="h3 fw-bold text-dark mb-1">Gestão de Períodos Letivos</h1>
-          <p className="text-secondary mb-0">Controle de calendários, prazos de envio de PDF e janelas de agendamento</p>
-        </div>
-        <Button variant="primary" onClick={() => setModalAberto(true)}>
-          + Novo Período
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Coordenação · Cadastros"
+        title="Períodos letivos"
+        subtitle="Janelas de agendamento e prazos de envio do PDF."
+        actions={
+          <Button variant="primary" onClick={() => setModalAberto(true)}>
+            <Icon name="plus-lg" className="me-1" />
+            Novo período
+          </Button>
+        }
+      />
 
       {feedback && (
         <Alert variant="success" onClose={() => setFeedback(null)}>
@@ -79,7 +83,7 @@ export default function Periodos() {
         </Alert>
       )}
 
-      <Card title="Períodos Cadastrados" className="border-0">
+      <Card title="Períodos Cadastrados">
         <div className="table-responsive">
           <table className="table table-hover align-middle mb-0">
             <thead className="table-light">

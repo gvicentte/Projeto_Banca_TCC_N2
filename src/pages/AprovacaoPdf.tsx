@@ -4,6 +4,7 @@ import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import Modal from '../components/Modal';
+import PageHeader from '../components/PageHeader';
 import Table, { type Column } from '../components/Table';
 import TextArea from '../components/TextArea';
 import { useAuth } from '../context/AuthContext';
@@ -175,30 +176,31 @@ export default function AprovacaoPdf() {
 
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
-        <div>
-          <h1 className="h3 fw-bold text-dark mb-1">Aprovação de PDFs</h1>
-          <p className="text-secondary mb-0">
-            Versões enviadas pelos seus orientandos · {pendentes} aguardando análise
-          </p>
-        </div>
-        <div className="btn-group" role="group">
-          <Button
-            variant={somentePendentes ? 'primary' : 'outline-primary'}
-            size="sm"
-            onClick={() => setSomentePendentes(true)}
-          >
-            Pendentes
-          </Button>
-          <Button
-            variant={somentePendentes ? 'outline-primary' : 'primary'}
-            size="sm"
-            onClick={() => setSomentePendentes(false)}
-          >
-            Todas
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Área do professor"
+        title="Orientandos e PDFs"
+        subtitle={`Versões enviadas pelos seus orientandos · ${pendentes} aguardando análise.`}
+        actions={
+          <div className="btn-group" role="group" aria-label="Filtrar versões">
+            <Button
+              variant={somentePendentes ? 'primary' : 'outline-primary'}
+              size="sm"
+              aria-pressed={somentePendentes}
+              onClick={() => setSomentePendentes(true)}
+            >
+              Pendentes
+            </Button>
+            <Button
+              variant={somentePendentes ? 'outline-primary' : 'primary'}
+              size="sm"
+              aria-pressed={!somentePendentes}
+              onClick={() => setSomentePendentes(false)}
+            >
+              Todas
+            </Button>
+          </div>
+        }
+      />
 
       {mensagem && (
         <Alert variant={mensagem.tipo} onClose={() => setMensagem(null)}>
@@ -206,7 +208,7 @@ export default function AprovacaoPdf() {
         </Alert>
       )}
 
-      <Card className="border-0">
+      <Card>
         {carregando ? (
           <div className="d-flex justify-content-center py-5">
             <div className="spinner-border text-primary" role="status">

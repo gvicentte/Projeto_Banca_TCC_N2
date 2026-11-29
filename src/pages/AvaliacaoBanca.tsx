@@ -3,7 +3,9 @@ import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import Icon from '../components/Icon';
 import Input from '../components/Input';
+import PageHeader from '../components/PageHeader';
 import Select from '../components/Select';
 import TextArea from '../components/TextArea';
 import { useAuth } from '../context/AuthContext';
@@ -281,35 +283,36 @@ export default function AvaliacaoBanca() {
 
   return (
     <div>
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
-        <div>
-          <h1 className="h3 fw-bold text-dark mb-1">Avaliação da banca</h1>
-          {contexto && (
-            <div className="d-flex flex-wrap align-items-center gap-2 text-secondary small">
-              <span>
-                {formatarDataHora(contexto.banca.dataHoraInicio)} ·{' '}
-                {contexto.sala ? `${contexto.sala.bloco} – ${contexto.sala.nome}` : 'Remota'} · Papel:
-              </span>
-              <span className="badge bg-secondary">{contexto.meuMembro?.papel}</span>
+      <PageHeader
+        eyebrow="Área do professor"
+        title="Avaliação da banca"
+        subtitle={
+          contexto && (
+            <span className="d-inline-flex flex-wrap align-items-center gap-2">
+              {formatarDataHora(contexto.banca.dataHoraInicio)} ·{' '}
+              {contexto.sala ? `${contexto.sala.bloco} – ${contexto.sala.nome}` : 'Remota'} · Papel
+              <span className="badge-status badge-cancelada">{contexto.meuMembro?.papel}</span>
               <Badge variant={varianteStatusBanca[contexto.banca.status]}>{contexto.banca.status}</Badge>
+            </span>
+          )
+        }
+        actions={
+          minhasBancas.length > 0 && (
+            <div style={{ minWidth: '300px' }}>
+              <Select
+                label="Banca"
+                name="bancaId"
+                value={bancaId}
+                onChange={(e) => trocarBanca(e.target.value)}
+                options={minhasBancas.map((b) => ({
+                  value: b.id,
+                  label: `${formatarDataHora(b.dataHoraInicio)} · ${nomeDoAluno(b.tccId)} (${b.status})`,
+                }))}
+              />
             </div>
-          )}
-        </div>
-        {minhasBancas.length > 0 && (
-          <div style={{ minWidth: '280px' }}>
-            <Select
-              label="Banca"
-              name="bancaId"
-              value={bancaId}
-              onChange={(e) => trocarBanca(e.target.value)}
-              options={minhasBancas.map((b) => ({
-                value: b.id,
-                label: `${formatarDataHora(b.dataHoraInicio)} · ${nomeDoAluno(b.tccId)} (${b.status})`,
-              }))}
-            />
-          </div>
-        )}
-      </div>
+          )
+        }
+      />
 
       {mensagem && (
         <Alert variant={mensagem.tipo} onClose={() => setMensagem(null)}>
@@ -325,19 +328,21 @@ export default function AvaliacaoBanca() {
       ) : (
         <div className="row g-4">
           <div className="col-12 col-lg-5">
-            <Card className="border-0">
+            <Card>
               <div className="mb-3">
-                <span className="text-secondary small fw-medium">Aluno</span>
-                <h2 className="h5 fw-bold text-dark mb-0">{contexto.usuarioAluno?.nome ?? '—'}</h2>
+                <span className="eyebrow">Aluno</span>
+                <h2 className="h5 fw-semibold mt-1 mb-0">{contexto.usuarioAluno?.nome ?? '—'}</h2>
               </div>
               <div className="mb-4">
-                <span className="text-secondary small fw-medium">Título</span>
-                <h3 className="h6 fw-semibold text-dark mb-0">{contexto.tcc?.titulo}</h3>
+                <span className="eyebrow">Título</span>
+                <h3 className="h6 fw-medium mt-1 mb-0">{contexto.tcc?.titulo}</h3>
               </div>
 
               {contexto.arquivo && (
-                <div className="border rounded-3 p-3 d-flex align-items-center gap-3 mb-4 bg-light">
-                  <span style={{ fontSize: '2rem' }}>📕</span>
+                <div className="arquivo-chip mb-4">
+                  <span className="arquivo-chip-icone">
+                    <Icon name="file-earmark-pdf" />
+                  </span>
                   <div>
                     <div className="fw-semibold text-dark small text-break">{contexto.arquivo.nomeOriginal}</div>
                     <div className="text-secondary" style={{ fontSize: '0.75rem' }}>
@@ -348,8 +353,8 @@ export default function AvaliacaoBanca() {
                 </div>
               )}
 
-              <span className="text-secondary small fw-medium d-block mb-2">Composição</span>
-              <ul className="list-unstyled d-flex flex-column gap-2 small text-dark mb-0">
+              <span className="eyebrow d-block mb-2">Composição</span>
+              <ul className="list-unstyled d-flex flex-column gap-2 small mb-0">
                 {contexto.membros.map((m) => (
                   <li key={m.id} className="d-flex justify-content-between gap-2">
                     <span>
@@ -357,8 +362,9 @@ export default function AvaliacaoBanca() {
                       {m.externo ? ' externo' : ''}
                     </span>
                     {m.papel !== 'SUPLENTE' && (
-                      <span className={m.avaliacao ? 'text-success' : 'text-muted'}>
-                        {m.avaliacao ? `✓ ${m.avaliacao.nota.toFixed(1).replace('.', ',')}` : 'pendente'}
+                      <span className={`status-linha ${m.avaliacao ? 'status-ok' : 'status-neutro'}`}>
+                        <Icon name={m.avaliacao ? 'check-circle' : 'hourglass-split'} />
+                        {m.avaliacao ? m.avaliacao.nota.toFixed(1).replace('.', ',') : 'pendente'}
                       </span>
                     )}
                   </li>
@@ -366,29 +372,29 @@ export default function AvaliacaoBanca() {
               </ul>
 
               {contexto.banca.resultado && (
-                <div className="mt-4 p-3 rounded-3 bg-light border">
-                  <div className="small text-secondary mb-1">Resultado final</div>
-                  <div className="d-flex justify-content-between align-items-center">
-                    <Badge variant={varianteResultado[contexto.banca.resultado]}>{contexto.banca.resultado}</Badge>
-                    <span className="h4 fw-bold mb-0">
-                      {contexto.banca.notaFinal?.toFixed(2).replace('.', ',')}
+                <div className="nota-destaque mt-4">
+                  <div>
+                    <span className="eyebrow d-block mb-2" style={{ color: 'var(--amber)' }}>
+                      Resultado final
                     </span>
+                    <Badge variant={varianteResultado[contexto.banca.resultado]}>{contexto.banca.resultado}</Badge>
                   </div>
+                  <span className="nota-destaque-valor">
+                    {contexto.banca.notaFinal?.toFixed(2).replace('.', ',')}
+                  </span>
                 </div>
               )}
             </Card>
           </div>
 
           <div className="col-12 col-lg-7">
-            <Card className="border-0">
+            <Card>
               {minhaAvaliacao ? (
                 <>
-                  <h2 className="h6 fw-bold text-dark mb-3">Sua avaliação</h2>
-                  <div className="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center mb-3">
-                    <span className="fw-bold text-dark">Nota atribuída</span>
-                    <span className="h2 fw-bold text-primary mb-0">
-                      {minhaAvaliacao.nota.toFixed(1).replace('.', ',')}
-                    </span>
+                  <span className="eyebrow d-block mb-3">Sua avaliação</span>
+                  <div className="nota-destaque mb-3">
+                    <span className="fw-medium">Nota atribuída</span>
+                    <span className="nota-destaque-valor">{minhaAvaliacao.nota.toFixed(1).replace('.', ',')}</span>
                   </div>
                   <p className="small mb-2">{minhaAvaliacao.parecer}</p>
                   <p className="small text-secondary mb-0">
@@ -400,7 +406,7 @@ export default function AvaliacaoBanca() {
                 <Alert variant="info">Esta banca não está aberta para avaliação.</Alert>
               ) : (
                 <form onSubmit={registrar} noValidate>
-                  <h2 className="h6 fw-bold text-dark mb-3">Critérios</h2>
+                  <span className="eyebrow d-block mb-3">Critérios de avaliação</span>
                   <div className="row">
                     {criterios.map((c) => (
                       <div className="col-12 col-sm-6" key={c.chave}>
@@ -422,14 +428,14 @@ export default function AvaliacaoBanca() {
                     ))}
                   </div>
 
-                  <div className="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center mb-3">
+                  <div className="nota-destaque mb-3">
                     <div>
-                      <div className="fw-bold text-dark">Nota atribuída</div>
-                      <div className="small text-secondary">
+                      <div className="fw-medium">Nota atribuída</div>
+                      <div className="small" style={{ color: 'var(--ink-text-muted)' }}>
                         Resultado se fosse a média: <Badge variant={varianteResultado[previa]}>{previa}</Badge>
                       </div>
                     </div>
-                    <span className="h2 fw-bold text-primary mb-0">{notaAtribuida.toFixed(1).replace('.', ',')}</span>
+                    <span className="nota-destaque-valor">{notaAtribuida.toFixed(1).replace('.', ',')}</span>
                   </div>
 
                   <TextArea

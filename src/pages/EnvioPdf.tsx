@@ -4,6 +4,8 @@ import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import Icon from '../components/Icon';
+import PageHeader from '../components/PageHeader';
 import Select from '../components/Select';
 import Table, { type Column } from '../components/Table';
 import TextArea from '../components/TextArea';
@@ -169,7 +171,7 @@ export default function EnvioPdf() {
   if (!tcc) {
     return (
       <div>
-        <h1 className="h3 fw-bold text-dark mb-4">Envio do arquivo do TCC</h1>
+        <PageHeader eyebrow="Área do aluno · 02" title="Envio do PDF" />
         <Alert variant="warning">
           Você ainda não cadastrou seu TCC. <Link to="/meu-tcc">Cadastre o TCC</Link> antes de enviar o PDF.
         </Alert>
@@ -181,10 +183,7 @@ export default function EnvioPdf() {
 
   return (
     <div>
-      <div className="mb-4">
-        <h1 className="h3 fw-bold text-dark mb-1">Envio do arquivo do TCC</h1>
-        <p className="text-secondary mb-0">{tcc.titulo}</p>
-      </div>
+      <PageHeader eyebrow="Área do aluno · 02" title="Envio do PDF" subtitle={tcc.titulo} />
 
       {mensagem && (
         <Alert variant={mensagem.tipo} onClose={() => setMensagem(null)}>
@@ -194,7 +193,7 @@ export default function EnvioPdf() {
 
       <div className="row g-4">
         <div className="col-12 col-xl-5">
-          <Card className="border-0">
+          <Card>
             <form onSubmit={enviar} noValidate>
               <Select
                 label="Tipo de envio"
@@ -213,7 +212,7 @@ export default function EnvioPdf() {
               />
 
               <div
-                className={`upload-dropzone mb-1 ${erroArquivo ? 'border-danger' : ''} ${arrastando ? 'bg-light' : ''}`}
+                className={`upload-dropzone mb-1 ${erroArquivo ? 'com-erro' : ''} ${arrastando ? 'arrastando' : ''}`}
                 role="button"
                 tabIndex={0}
                 onClick={() => inputRef.current?.click()}
@@ -225,17 +224,17 @@ export default function EnvioPdf() {
                 onDragLeave={() => setArrastando(false)}
                 onDrop={aoSoltar}
               >
-                <div className="text-primary mb-2" style={{ fontSize: '2.5rem' }}>
-                  ☁️
-                </div>
+                <Icon name="cloud-arrow-up" className="upload-dropzone-icone" />
                 <div className="fw-semibold text-dark mb-1">Arraste o PDF aqui</div>
                 <div className="text-secondary small">ou clique para selecionar · somente .pdf · máx. 20 MB</div>
               </div>
               {erroArquivo && <div className="text-danger small mb-3">{erroArquivo}</div>}
 
               {arquivo && (
-                <div className="border rounded p-3 my-3 bg-white d-flex align-items-center gap-3">
-                  <div style={{ fontSize: '1.8rem' }}>📕</div>
+                <div className="arquivo-chip my-3">
+                  <span className="arquivo-chip-icone">
+                    <Icon name="file-earmark-pdf" />
+                  </span>
                   <div className="flex-grow-1 small">
                     <div className="fw-medium text-dark text-break">{arquivo.name}</div>
                     <div className="text-secondary">{formatarTamanho(arquivo.size)}</div>
@@ -268,11 +267,11 @@ export default function EnvioPdf() {
         </div>
 
         <div className="col-12 col-xl-7">
-          <Card title="Histórico de versões" className="border-0">
+          <Card title="Histórico de versões">
             <Table columns={colunas} data={arquivos} />
             {aprovada?.hashSha256 && (
-              <div className="mt-3 p-3 bg-light border rounded-3 d-flex align-items-start gap-2 small text-secondary">
-                <span>🛡️</span>
+              <div className="callout callout-neutro mt-3 d-flex align-items-start gap-2 small">
+                <Icon name="shield-check" className="fs-5" />
                 <span className="text-break">
                   Hash SHA-256 da v{aprovada.versao}: <strong>{aprovada.hashSha256}</strong>. Este é o arquivo que
                   será avaliado pela banca.

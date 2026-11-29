@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from '
 import { Link } from 'react-router-dom';
 import Alert from '../components/Alert';
 import Button from '../components/Button';
+import Icon from '../components/Icon';
+import PageHeader from '../components/PageHeader';
 import Input from '../components/Input';
 import Select, { type SelectOption } from '../components/Select';
 import { useAuth } from '../context/AuthContext';
@@ -333,19 +335,22 @@ export default function SolicitarBanca() {
 
   return (
     <div>
-      <div className="mb-4">
-        <h1 className="h3 fw-bold text-dark mb-1">Solicitar agendamento de banca</h1>
-        {tcc && (
-          <p className="text-secondary mb-0">
-            TCC: {tcc.titulo}
-            {arquivo && (
-              <>
-                {' '}· PDF avaliado: <strong>v{arquivo.versao}</strong> ({formatarTamanho(arquivo.tamanhoBytes)})
-              </>
-            )}
-          </p>
-        )}
-      </div>
+      <PageHeader
+        eyebrow="Área do aluno · 03"
+        title="Solicitar banca"
+        subtitle={
+          tcc && (
+            <>
+              {tcc.titulo}
+              {arquivo && (
+                <>
+                  {' '}· PDF avaliado <strong>v{arquivo.versao}</strong> ({formatarTamanho(arquivo.tamanhoBytes)})
+                </>
+              )}
+            </>
+          )
+        }
+      />
 
       {mensagem && (
         <Alert variant={mensagem.tipo} onClose={() => setMensagem(null)}>
@@ -363,11 +368,11 @@ export default function SolicitarBanca() {
           <div className="row g-4">
             <div className="col-12 col-lg-7">
               <div className="card shadow-sm border-0 rounded-3 p-4 mb-4">
-                <h2 className="h6 fw-bold text-dark mb-3">1. Membros da banca</h2>
+                <span className="eyebrow mb-3 d-block">01 / Membros da banca</span>
 
                 <div className="d-flex align-items-center gap-2 py-2 mb-3 border-bottom">
-                  <span className="badge bg-primary px-2 py-1">PRESIDENTE</span>
-                  <span className="fw-medium text-dark">{orientador?.nome ?? '—'} (orientador)</span>
+                  <span className="badge-status badge-solicitada">PRESIDENTE</span>
+                  <span className="fw-medium">{orientador?.nome ?? '—'} (orientador)</span>
                 </div>
 
                 <div className="row">
@@ -403,7 +408,7 @@ export default function SolicitarBanca() {
 
                 <hr className="my-3 text-light" />
 
-                <h2 className="h6 fw-bold text-dark mb-1">2. Horários com todos os membros disponíveis</h2>
+                <span className="eyebrow mb-1 d-block">02 / Horários livres em comum</span>
                 <p className="small text-secondary mb-3">
                   {periodo &&
                     `Janela de agendamento: ${formatarData(periodo.inicioAgendamento)} a ${formatarData(
@@ -470,7 +475,7 @@ export default function SolicitarBanca() {
 
             <div className="col-12 col-lg-5">
               <div className="card shadow-sm border-0 rounded-3 p-4">
-                <h2 className="h6 fw-bold text-dark mb-3">3. Local e modalidade</h2>
+                <span className="eyebrow mb-3 d-block">03 / Local e modalidade</span>
 
                 <div className="btn-group w-100 mb-3" role="group">
                   {modalidades.map((m) => (
@@ -501,10 +506,11 @@ export default function SolicitarBanca() {
                       error={erros.salaId}
                     />
                     {!erros.salaId && form.salaId && dataHoraInicio && (
-                      <div className={`small fw-medium mb-3 ${conflito ? 'text-danger' : 'text-success'}`}>
+                      <div className={`status-linha mb-3 ${conflito ? 'status-erro' : 'status-ok'}`}>
+                        <Icon name={conflito ? 'x-circle' : 'check-circle'} />
                         {conflito
-                          ? `✗ Sala ocupada nesse horário (banca das ${formatarDataHora(conflito.dataHoraInicio)})`
-                          : `✓ Sala livre em ${formatarDataHora(dataHoraInicio)}`}
+                          ? `Sala ocupada nesse horário (banca das ${formatarDataHora(conflito.dataHoraInicio)})`
+                          : `Sala livre em ${formatarDataHora(dataHoraInicio)}`}
                       </div>
                     )}
                   </>
@@ -530,8 +536,8 @@ export default function SolicitarBanca() {
                   options={opcoesDuracao}
                 />
 
-                <div className="bg-light p-3 rounded-3 border mb-4">
-                  <div className="fw-bold text-dark small mb-2">Resumo</div>
+                <div className="resumo-box mb-4">
+                  <span className="eyebrow d-block mb-2">Resumo</span>
                   <div className="small text-secondary mb-1">
                     {dataHoraInicio ? `${formatarDataHora(dataHoraInicio)} – ${fimPrevisto}` : 'Data e hora a definir'}
                   </div>
