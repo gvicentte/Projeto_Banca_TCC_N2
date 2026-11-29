@@ -1,0 +1,91 @@
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import type { Usuario } from '../models/Usuario';
+
+interface AuthContextType {
+  user: Usuario | null;
+  login: (email: string, senha?: string) => Promise<boolean>;
+  logout: () => void;
+  setUserDirectly: (user: Usuario) => void;
+}
+
+const defaultUser: Usuario = {
+  id: 1,
+  nome: 'Mariana Oliveira',
+  email: 'mariana@univ.edu.br',
+  perfil: 'ALUNO',
+  ativo: true,
+};
+
+const AuthContext = createContext<AuthContextType>({
+  user: defaultUser,
+  login: async () => false,
+  logout: () => {},
+  setUserDirectly: () => {},
+});
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<Usuario | null>(() => {
+    const saved = localStorage.getItem('bancatcc_user');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {
+        return defaultUser;
+      }
+    }
+    return defaultUser;
+  });
+
+  useEffect(() => {
+    if (user) {
+      localStorage.setItem('bancatcc_user', JSON.stringify(user));
+    } else {
+      localStorage.removeItem('bancatcc_user');
+    }
+  }, [user]);
+
+  const login = async (email: string, _senha?: string): Promise<boolean> => {
+    try {
+      const resp = await fetch(`http://localhost:3001/usuarios?email=${encodeURIComponent(email)}`);
+      if (resp.ok) {
+        const data: Usuario[] = await resp.json();
+        if (data.length > 0) {
+          setUser(data[0]);
+          return true;
+        }
+      }
+    } catch {
+      // Modo offline / fallback simulado
+      const mockUsers: Usuario[] = [
+        { id: 1, nome: 'Mariana Oliveira', email: 'mariana@univ.edu.br', perfil: 'ALUNO', ativo: true },
+        { id: 2, nome: 'Prof. Dr. Carlos Lima', email: 'carlos@univ.edu.br', perfil: 'PROFESSOR', ativo: true },
+        { id: 3, nome: 'Profa. Dra. Marta Alves', email: 'marta@univ.edu.br', perfil: 'PROFESSOR', ativo: true },
+        { id: 5, nome: 'Profa. Helena Costa', email: 'helena@univ.edu.br', perfil: 'COORDENADOR', ativo: true },
+      ];
+      const found = mockUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
+      if (found) {
+        setUser(found);
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const logout = () => {
+    setUser(null);
+  };
+
+  const setUserDirectly = (newUser: Usuario) => {
+    setUser(newUser);
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, login, logout, setUserDirectly }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  return useContext(AuthContext);
+}

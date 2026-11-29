@@ -1,0 +1,354 @@
+{
+  "usuarios": [
+    {
+      "id": 1,
+      "nome": "Mariana Oliveira",
+      "email": "mariana@univ.edu.br",
+      "senha": "123",
+      "perfil": "ALUNO",
+      "ativo": true
+    },
+    {
+      "id": 2,
+      "nome": "Prof. Dr. Carlos Lima",
+      "email": "carlos@univ.edu.br",
+      "senha": "123",
+      "perfil": "PROFESSOR",
+      "ativo": true
+    },
+    {
+      "id": 3,
+      "nome": "Profa. Dra. Marta Alves",
+      "email": "marta@univ.edu.br",
+      "senha": "123",
+      "perfil": "PROFESSOR",
+      "ativo": true
+    },
+    {
+      "id": 4,
+      "nome": "Prof. Dr. Rui Prado",
+      "email": "rui@univ.edu.br",
+      "senha": "123",
+      "perfil": "PROFESSOR",
+      "ativo": true
+    },
+    {
+      "id": 5,
+      "nome": "Profa. Helena Costa",
+      "email": "helena@univ.edu.br",
+      "senha": "123",
+      "perfil": "COORDENADOR",
+      "ativo": true
+    }
+  ],
+  "cursos": [
+    {
+      "id": 1,
+      "nome": "Engenharia de Software",
+      "codigo": "ES01",
+      "coordenadorId": 5
+    },
+    {
+      "id": 2,
+      "nome": "Ciência da Computação",
+      "codigo": "CC01",
+      "coordenadorId": 5
+    }
+  ],
+  "alunos": [
+    {
+      "id": 1,
+      "usuarioId": 1,
+      "cursoId": 1,
+      "matricula": "2021001"
+    }
+  ],
+  "professores": [
+    {
+      "id": 1,
+      "usuarioId": 2,
+      "siape": "111222",
+      "titulacao": "DOUTOR",
+      "areaAtuacao": "Engenharia de Software",
+      "externo": false,
+      "instituicaoOrigem": "Universidade"
+    },
+    {
+      "id": 2,
+      "usuarioId": 3,
+      "siape": "222333",
+      "titulacao": "DOUTOR",
+      "areaAtuacao": "Inteligência Artificial",
+      "externo": false,
+      "instituicaoOrigem": "Universidade"
+    },
+    {
+      "id": 3,
+      "usuarioId": 4,
+      "siape": "333444",
+      "titulacao": "DOUTOR",
+      "areaAtuacao": "Sistemas Distribuídos",
+      "externo": true,
+      "instituicaoOrigem": "UFG"
+    }
+  ],
+  "periodos": [
+    {
+      "id": 1,
+      "descricao": "2026-2",
+      "inicioAgendamento": "2026-11-23",
+      "fimAgendamento": "2026-12-05",
+      "prazoEnvioPreBanca": "2026-11-20",
+      "prazoEnvioVersaoFinal": "2026-12-19"
+    }
+  ],
+  "tccs": [
+    {
+      "id": 1,
+      "alunoId": 1,
+      "orientadorId": 1,
+      "coorientadorId": 2,
+      "periodoId": 1,
+      "titulo": "Classificação de imagens de raio-X com redes neurais convolucionais",
+      "resumo": "Estudo e desenvolvimento de modelos CNN para apoio ao diagnóstico de anomalias pulmonares em imagens radiológicas.",
+      "palavrasChave": "redes neurais convolucionais, raio-x, diagnóstico, deep learning",
+      "status": "APTO_BANCA",
+      "criadoEm": "2026-08-10T10:00:00Z"
+    }
+  ],
+  "arquivos": [
+    {
+      "id": 1,
+      "tccId": 1,
+      "enviadoPor": 1,
+      "tipo": "PRE_BANCA",
+      "versao": 1,
+      "nomeOriginal": "tcc_mariana_v1.pdf",
+      "caminhoStorage": "/uploads/tcc_mariana_v1.pdf",
+      "mimeType": "application/pdf",
+      "tamanhoBytes": 4300000,
+      "hashSha256": "4a7b9c1d...",
+      "enviadoEm": "10/11/2026 21:05",
+      "status": "REJEITADO",
+      "observacao": "Necessário ajustar revisão bibliográfica."
+    },
+    {
+      "id": 2,
+      "tccId": 1,
+      "enviadoPor": 1,
+      "tipo": "PRE_BANCA",
+      "versao": 2,
+      "nomeOriginal": "tcc_mariana_v2.pdf",
+      "caminhoStorage": "/uploads/tcc_mariana_v2.pdf",
+      "mimeType": "application/pdf",
+      "tamanhoBytes": 5033164,
+      "hashSha256": "9f2c...a71e",
+      "enviadoEm": "18/11/2026 10:32",
+      "status": "APROVADO_ORIENTADOR",
+      "observacao": "Versão aprovada para envio à banca examinadora."
+    }
+  ],
+  "salas": [
+    {
+      "id": 1,
+      "nome": "Sala 204",
+      "bloco": "Bloco C",
+      "capacidade": 30,
+      "possuiProjetor": true
+    },
+    {
+      "id": 2,
+      "nome": "Sala 110",
+      "bloco": "Bloco B",
+      "capacidade": 40,
+      "possuiProjetor": true
+    },
+    {
+      "id": 3,
+      "nome": "Auditório Central",
+      "bloco": "Bloco A",
+      "capacidade": 120,
+      "possuiProjetor": true
+    }
+  ],
+  "disponibilidades": [
+    {
+      "id": 1,
+      "professorId": 1,
+      "inicio": "2026-11-25T08:00:00",
+      "fim": "2026-11-25T12:00:00"
+    },
+    {
+      "id": 2,
+      "professorId": 2,
+      "inicio": "2026-11-25T08:00:00",
+      "fim": "2026-11-25T12:00:00"
+    }
+  ],
+  "bancas": [
+    {
+      "id": 1,
+      "tccId": 1,
+      "alunoNome": "Mariana Oliveira",
+      "titulo": "Classificação de imagens de raio-X...",
+      "salaId": 1,
+      "salaNome": "C-204",
+      "arquivoAvaliadoId": 2,
+      "dataHoraInicio": "2026-11-25T10:00:00",
+      "dataHoraFormatada": "25/11 10:00",
+      "duracaoMinutos": 90,
+      "modalidade": "PRESENCIAL",
+      "linkRemoto": "",
+      "membrosResumo": "1/3 aceitos",
+      "status": "SOLICITADA",
+      "temConflito": false,
+      "notaFinal": null,
+      "resultado": null,
+      "prazoCorrecoes": null
+    },
+    {
+      "id": 2,
+      "tccId": 2,
+      "alunoNome": "Lívia Martins",
+      "titulo": "Monitoramento da qualidade do ar com IoT",
+      "salaId": 1,
+      "salaNome": "C-204",
+      "arquivoAvaliadoId": 2,
+      "dataHoraInicio": "2026-11-25T14:00:00",
+      "dataHoraFormatada": "25/11 14:00",
+      "duracaoMinutos": 60,
+      "modalidade": "PRESENCIAL",
+      "linkRemoto": "",
+      "membrosResumo": "3/3 aceitos",
+      "status": "SOLICITADA",
+      "temConflito": true,
+      "mensagemConflito": "Sala ocupada",
+      "notaFinal": null,
+      "resultado": null,
+      "prazoCorrecoes": null
+    },
+    {
+      "id": 3,
+      "tccId": 3,
+      "alunoNome": "Rafael Gomes",
+      "titulo": "Recomendação de disciplinas optativas",
+      "salaId": null,
+      "salaNome": "Remota",
+      "arquivoAvaliadoId": 2,
+      "dataHoraInicio": "2026-11-26T08:00:00",
+      "dataHoraFormatada": "26/11 08:00",
+      "duracaoMinutos": 60,
+      "modalidade": "REMOTA",
+      "linkRemoto": "https://meet.google.com/abc-defg-hij",
+      "membrosResumo": "3/3 aceitos",
+      "status": "CONFIRMADA",
+      "temConflito": false,
+      "notaFinal": null,
+      "resultado": null,
+      "prazoCorrecoes": null
+    },
+    {
+      "id": 4,
+      "tccId": 4,
+      "alunoNome": "Pedro Rocha",
+      "titulo": "App móvel para controle de estoque",
+      "salaId": 2,
+      "salaNome": "B-110",
+      "arquivoAvaliadoId": 2,
+      "dataHoraInicio": "2026-11-21T16:00:00",
+      "dataHoraFormatada": "21/11 16:00",
+      "duracaoMinutos": 60,
+      "modalidade": "PRESENCIAL",
+      "linkRemoto": "",
+      "membrosResumo": "3/3",
+      "status": "REALIZADA",
+      "temConflito": false,
+      "notaFinal": 9.2,
+      "resultado": "APROVADO",
+      "prazoCorrecoes": null
+    },
+    {
+      "id": 5,
+      "tccId": 5,
+      "alunoNome": "Bianca Teles",
+      "titulo": "Detecção de fraudes com grafos",
+      "salaId": 3,
+      "salaNome": "A-001",
+      "arquivoAvaliadoId": 2,
+      "dataHoraInicio": "2026-11-19T10:00:00",
+      "dataHoraFormatada": "19/11 10:00",
+      "duracaoMinutos": 60,
+      "modalidade": "PRESENCIAL",
+      "linkRemoto": "",
+      "membrosResumo": "—",
+      "status": "CANCELADA",
+      "temConflito": false,
+      "notaFinal": null,
+      "resultado": null,
+      "prazoCorrecoes": null
+    }
+  ],
+  "membrosBanca": [
+    {
+      "id": 1,
+      "bancaId": 1,
+      "professorId": 1,
+      "nome": "Prof. Dr. Carlos Lima",
+      "papel": "PRESIDENTE",
+      "statusConvite": "ACEITO"
+    },
+    {
+      "id": 2,
+      "bancaId": 1,
+      "professorId": 2,
+      "nome": "Profa. Dra. Marta Alves",
+      "papel": "AVALIADOR",
+      "statusConvite": "PENDENTE"
+    },
+    {
+      "id": 3,
+      "bancaId": 1,
+      "professorId": 3,
+      "nome": "Prof. Dr. Rui Prado (externo – UFG)",
+      "papel": "AVALIADOR",
+      "statusConvite": "PENDENTE"
+    }
+  ],
+  "avaliacoes": [
+    {
+      "id": 1,
+      "membroBancaId": 2,
+      "aluno": "Mariana Oliveira",
+      "titulo": "Classificação de imagens de raio-X com redes neurais convolucionais",
+      "criterios": {
+        "textoFundamentacao": 2.7,
+        "metodologiaResultados": 3.6,
+        "apresentacaoOral": 1.8,
+        "arguicao": 0.9
+      },
+      "nota": 9.0,
+      "parecer": "Trabalho bem estruturado, com metodologia reprodutível. Sugiro ampliar a discussão sobre a validação cruzada e corrigir a numeração das figuras do capítulo 4.",
+      "exigirCorrecoes": true,
+      "registradaEm": "2026-11-25T11:00:00Z"
+    }
+  ],
+  "notificacoes": [
+    {
+      "id": 1,
+      "usuarioId": 1,
+      "mensagem": "Seu orientador aprovou o PDF de pré-banca (v2).",
+      "tempo": "hoje, 14:10",
+      "tipo": "sucesso",
+      "lida": false
+    },
+    {
+      "id": 2,
+      "usuarioId": 1,
+      "mensagem": "A janela de agendamento de bancas abre em 23/11.",
+      "tempo": "ontem",
+      "tipo": "info",
+      "lida": true
+    }
+  ],
+  "atas": []
+}

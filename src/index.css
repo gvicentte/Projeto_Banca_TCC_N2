@@ -1,0 +1,296 @@
+/* Estilos globais e customizações alinhadas ao protótipo do Figma */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --primary-blue: #1e60d5;
+  --primary-blue-dark: #123e9c;
+  --sidebar-bg: #0d1b2a;
+  --sidebar-hover: #1b2d45;
+  --sidebar-active: #1d4ed8;
+  --bg-page: #f8fafc;
+  --border-color: #e2e8f0;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-page);
+  color: #1e293b;
+  margin: 0;
+  padding: 0;
+}
+
+/* App layout shell */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 250px;
+  background-color: var(--sidebar-bg);
+  color: #94a3b8;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  padding: 1.5rem 1rem;
+}
+
+.sidebar-brand {
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  margin-bottom: 2rem;
+  padding-left: 0.5rem;
+}
+
+.sidebar-nav {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex: 1;
+}
+
+.sidebar-item {
+  margin-bottom: 0.35rem;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #94a3b8;
+  text-decoration: none;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.sidebar-link:hover {
+  background-color: var(--sidebar-hover);
+  color: #f1f5f9;
+}
+
+.sidebar-link.active {
+  background-color: var(--sidebar-active);
+  color: #ffffff;
+}
+
+.sidebar-footer {
+  font-size: 0.8rem;
+  color: #64748b;
+  padding-left: 0.5rem;
+}
+
+.main-content-wrapper {
+  margin-left: 250px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Topbar */
+.topbar {
+  height: 64px;
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+}
+
+.user-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: #0284c7;
+  color: #ffffff;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Content Container */
+.page-container {
+  padding: 2rem;
+  flex: 1;
+}
+
+/* Badges customizadas conforme Figma */
+.badge-status {
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.badge-apto-banca {
+  background-color: #fef08a;
+  color: #854d0e;
+}
+
+.badge-solicitada {
+  background-color: #fef08a;
+  color: #854d0e;
+}
+
+.badge-confirmada {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.badge-realizada {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.badge-cancelada {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.badge-rejeitado {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.badge-aprovado {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+/* Stepper horizontal do aluno */
+.stepper-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1.5rem 0;
+  position: relative;
+}
+
+.stepper-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+
+.stepper-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.stepper-circle.completed {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+.stepper-circle.active {
+  background-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 0 0 4px #dbeafe;
+}
+
+.stepper-circle.pending {
+  background-color: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+}
+
+.stepper-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #475569;
+}
+
+.stepper-label.active {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Metric Cards */
+.metric-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--border-color);
+}
+
+.metric-number {
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: 0.35rem;
+}
+
+/* Dropzone */
+.upload-dropzone {
+  border: 2px dashed #93c5fd;
+  background-color: #f8fafc;
+  border-radius: 10px;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.upload-dropzone:hover {
+  background-color: #eff6ff;
+  border-color: #3b82f6;
+}
+
+/* Slot de horário */
+.time-slot-btn {
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: 1px solid transparent;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  transition: all 0.15s ease;
+}
+
+.time-slot-available {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.time-slot-available:hover {
+  background-color: #a7f3d0;
+}
+
+.time-slot-unavailable {
+  background-color: #f8fafc;
+  color: #94a3b8;
+  text-decoration: line-through;
+  cursor: not-allowed;
+  border-color: #e2e8f0;
+}
+
+.time-slot-selected {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+}
