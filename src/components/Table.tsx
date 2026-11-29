@@ -10,9 +10,15 @@ interface TableProps<T> {
   columns: Column<T>[];
   data: T[];
   renderActions?: (item: T) => ReactNode;
+  rowClassName?: (item: T) => string;
 }
 
-export default function Table<T extends { id: number | string }>({ columns, data, renderActions }: TableProps<T>) {
+export default function Table<T extends { id: number | string }>({
+  columns,
+  data,
+  renderActions,
+  rowClassName,
+}: TableProps<T>) {
   return (
     <div className="table-responsive">
       <table className="table table-hover align-middle">
@@ -33,7 +39,7 @@ export default function Table<T extends { id: number | string }>({ columns, data
             </tr>
           ) : (
             data.map((item) => (
-              <tr key={item.id}>
+              <tr key={item.id} className={rowClassName?.(item)}>
                 {columns.map((col, index) => (
                   <td key={index}>
                     {col.render ? col.render(item) : (col.accessor ? String(item[col.accessor] ?? '') : '')}

@@ -78,14 +78,6 @@ export default function Sidebar() {
                 <span>📋</span> Avaliação da banca
               </Link>
             </li>
-            <li className="sidebar-item">
-              <Link
-                to="/solicitar-banca"
-                className={`sidebar-link ${location.pathname === '/solicitar-banca' ? 'active' : ''}`}
-              >
-                <span>🕒</span> Disponibilidade
-              </Link>
-            </li>
           </>
         )}
 

@@ -58,10 +58,20 @@
     { "id": 3, "nome": "Auditório Central", "bloco": "Bloco A", "capacidade": 120, "possuiProjetor": true }
   ],
   "disponibilidades": [
-    { "id": 1, "professorId": 1, "inicio": "2026-11-25T08:00:00", "fim": "2026-11-25T12:00:00" },
-    { "id": 2, "professorId": 2, "inicio": "2026-11-25T08:00:00", "fim": "2026-11-25T12:00:00" },
-    { "id": 3, "professorId": 3, "inicio": "2026-11-25T09:00:00", "fim": "2026-11-25T17:00:00" },
-    { "id": 4, "professorId": 4, "inicio": "2026-11-26T08:00:00", "fim": "2026-11-26T12:00:00" }
+    { "id": 1, "professorId": 1, "inicio": "2026-11-24T08:00:00", "fim": "2026-11-24T12:00:00" },
+    { "id": 2, "professorId": 1, "inicio": "2026-11-25T08:00:00", "fim": "2026-11-25T12:00:00" },
+    { "id": 3, "professorId": 1, "inicio": "2026-11-26T14:00:00", "fim": "2026-11-26T18:00:00" },
+    { "id": 4, "professorId": 1, "inicio": "2026-11-27T08:00:00", "fim": "2026-11-27T12:00:00" },
+    { "id": 5, "professorId": 2, "inicio": "2026-11-24T08:00:00", "fim": "2026-11-24T12:00:00" },
+    { "id": 6, "professorId": 2, "inicio": "2026-11-25T08:00:00", "fim": "2026-11-25T12:00:00" },
+    { "id": 7, "professorId": 2, "inicio": "2026-11-26T14:00:00", "fim": "2026-11-26T18:00:00" },
+    { "id": 8, "professorId": 3, "inicio": "2026-11-25T09:00:00", "fim": "2026-11-25T17:00:00" },
+    { "id": 9, "professorId": 3, "inicio": "2026-11-26T14:00:00", "fim": "2026-11-26T18:00:00" },
+    { "id": 10, "professorId": 3, "inicio": "2026-11-27T08:00:00", "fim": "2026-11-27T12:00:00" },
+    { "id": 11, "professorId": 4, "inicio": "2026-11-24T08:00:00", "fim": "2026-11-24T12:00:00" },
+    { "id": 12, "professorId": 4, "inicio": "2026-11-26T08:00:00", "fim": "2026-11-26T12:00:00" },
+    { "id": 13, "professorId": 4, "inicio": "2026-11-26T14:00:00", "fim": "2026-11-26T18:00:00" },
+    { "id": 14, "professorId": 4, "inicio": "2026-11-27T08:00:00", "fim": "2026-11-27T12:00:00" }
   ],
   "bancas": [
     { "id": 1, "tccId": 1, "salaId": 1, "arquivoAvaliadoId": 2, "dataHoraInicio": "2026-11-25T10:00:00", "duracaoMinutos": 90, "modalidade": "PRESENCIAL", "linkRemoto": "", "status": "SOLICITADA", "notaFinal": null, "resultado": null, "prazoCorrecoes": null, "criadoEm": "2026-11-23T09:15:00" },

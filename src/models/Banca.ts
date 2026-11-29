@@ -5,9 +5,9 @@ export type ResultadoBanca = 'APROVADO' | 'APROVADO_COM_RESSALVAS' | 'REPROVADO'
 export interface Banca {
   id: number;
   tccId: number;
-  salaId: number | null; // nulo quando a banca é remota
+  salaId: number | null;
   arquivoAvaliadoId: number;
-  dataHoraInicio: string; // ISO 8601, ex.: "2026-11-25T10:00:00"
+  dataHoraInicio: string;
   duracaoMinutos: number;
   modalidade: ModalidadeBanca;
   linkRemoto?: string;
@@ -19,3 +19,31 @@ export interface Banca {
 }
 
 export type NovaBanca = Omit<Banca, 'id' | 'notaFinal' | 'resultado'>;
+
+export type HorarioBanca = Pick<Banca, 'salaId' | 'dataHoraInicio' | 'duracaoMinutos'> & { id?: number };
+
+const STATUS_ATIVOS: StatusBanca[] = ['SOLICITADA', 'CONFIRMADA', 'REAGENDADA'];
+
+export function bancaAtiva(banca: Pick<Banca, 'status'>): boolean {
+  return STATUS_ATIVOS.includes(banca.status);
+}
+
+export function inicioDaBanca(banca: Pick<Banca, 'dataHoraInicio'>): number {
+  return new Date(banca.dataHoraInicio).getTime();
+}
+
+export function fimDaBanca(banca: Pick<Banca, 'dataHoraInicio' | 'duracaoMinutos'>): number {
+  return inicioDaBanca(banca) + banca.duracaoMinutos * 60000;
+}
+
+export function encontrarConflitoDeSala(horario: HorarioBanca, bancas: Banca[]): Banca | undefined {
+  if (horario.salaId === null) return undefined;
+  return bancas.find(
+    (b) =>
+      b.id !== horario.id &&
+      b.salaId === horario.salaId &&
+      bancaAtiva(b) &&
+      inicioDaBanca(b) < fimDaBanca(horario) &&
+      inicioDaBanca(horario) < fimDaBanca(b)
+  );
+}

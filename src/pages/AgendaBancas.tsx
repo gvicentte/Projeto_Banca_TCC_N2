@@ -1,223 +1,363 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
+import Input from '../components/Input';
 import Modal from '../components/Modal';
-import Alert from '../components/Alert';
-import type { Banca, StatusBanca } from '../models/Banca';
+import Select from '../components/Select';
+import Table, { type Column } from '../components/Table';
+import { useAuth } from '../context/AuthContext';
+import {
+  bancaAtiva,
+  encontrarConflitoDeSala,
+  type Banca,
+  type StatusBanca,
+} from '../models/Banca';
+import type { MembroBanca } from '../models/MembroBanca';
+import type { PeriodoLetivo } from '../models/PeriodoLetivo';
+import type { Sala } from '../models/Sala';
+import type { Tcc } from '../models/Tcc';
 import { alunoService } from '../services/alunoService';
 import { bancaService } from '../services/bancaService';
 import { membroBancaService } from '../services/membroBancaService';
+import { notificacaoService } from '../services/notificacaoService';
+import { periodoService } from '../services/periodoService';
+import { professorService } from '../services/professorService';
 import { salaService } from '../services/salaService';
 import { tccService } from '../services/tccService';
 import { usuarioService } from '../services/usuarioService';
+import {
+  formatarData,
+  formatarDataHora,
+  varianteResultado,
+  varianteStatusBanca,
+} from '../utils/formatadores';
 
-interface ItemBanca {
+interface MembroComNome extends MembroBanca {
+  nome: string;
+  usuarioId: number;
+}
+
+interface LinhaAgenda {
   id: number;
-  dataHoraFormatada: string;
+  banca: Banca;
+  tcc: Tcc | null;
   alunoNome: string;
-  titulo: string;
-  salaNome: string;
-  membrosResumo: string;
-  status: StatusBanca;
-  temConflito?: boolean;
-  mensagemConflito?: string;
+  alunoUsuarioId: number | null;
+  sala: Sala | null;
+  membros: MembroComNome[];
+  conflito: Banca | null;
+}
+
+type FiltroStatus = StatusBanca | 'TODOS';
+
+const opcoesFiltro: { value: FiltroStatus; label: string }[] = [
+  { value: 'TODOS', label: 'Todos os status' },
+  { value: 'SOLICITADA', label: 'Solicitada' },
+  { value: 'REAGENDADA', label: 'Reagendada' },
+  { value: 'CONFIRMADA', label: 'Confirmada' },
+  { value: 'REALIZADA', label: 'Realizada' },
+  { value: 'CANCELADA', label: 'Cancelada' },
+];
+
+function nomeDaSala(sala: Sala | null): string {
+  return sala ? `${sala.bloco} – ${sala.nome}` : 'Remota';
 }
 
 export default function AgendaBancas() {
+  const { user } = useAuth();
+  const ehCoordenador = user?.perfil === 'COORDENADOR';
+
+  const [linhas, setLinhas] = useState<LinhaAgenda[]>([]);
+  const [bancas, setBancas] = useState<Banca[]>([]);
+  const [salas, setSalas] = useState<Sala[]>([]);
+  const [periodo, setPeriodo] = useState<PeriodoLetivo | null>(null);
   const [busca, setBusca] = useState('');
-  const [filtroStatus, setFiltroStatus] = useState('TODOS');
-  const [bancas, setBancas] = useState<ItemBanca[]>([
-    {
-      id: 1,
-      dataHoraFormatada: '25/11 10:00',
-      alunoNome: 'Mariana Oliveira',
-      titulo: 'Classificação de imagens de raio-X...',
-      salaNome: 'C-204',
-      membrosResumo: '1/3 aceitos',
-      status: 'SOLICITADA',
-      temConflito: false,
-    },
-    {
-      id: 2,
-      dataHoraFormatada: '25/11 14:00',
-      alunoNome: 'Lívia Martins',
-      titulo: 'Monitoramento da qualidade do ar com IoT',
-      salaNome: 'C-204',
-      membrosResumo: '3/3 aceitos',
-      status: 'SOLICITADA',
-      temConflito: true,
-      mensagemConflito: 'Sala ocupada',
-    },
-    {
-      id: 3,
-      dataHoraFormatada: '26/11 08:00',
-      alunoNome: 'Rafael Gomes',
-      titulo: 'Recomendação de disciplinas optativas',
-      salaNome: 'Remota',
-      membrosResumo: '3/3 aceitos',
-      status: 'CONFIRMADA',
-      temConflito: false,
-    },
-    {
-      id: 4,
-      dataHoraFormatada: '21/11 16:00',
-      alunoNome: 'Pedro Rocha',
-      titulo: 'App móvel para controle de estoque',
-      salaNome: 'B-110',
-      membrosResumo: '3/3',
-      status: 'REALIZADA',
-      temConflito: false,
-    },
-    {
-      id: 5,
-      dataHoraFormatada: '19/11 10:00',
-      alunoNome: 'Bianca Teles',
-      titulo: 'Detecção de fraudes com grafos',
-      salaNome: 'A-001',
-      membrosResumo: '—',
-      status: 'CANCELADA',
-      temConflito: false,
-    },
-  ]);
+  const [filtroStatus, setFiltroStatus] = useState<FiltroStatus>('TODOS');
+  const [carregando, setCarregando] = useState(true);
+  const [processando, setProcessando] = useState(false);
+  const [mensagem, setMensagem] = useState<{ tipo: 'success' | 'danger'; texto: string } | null>(null);
 
-  // Modais de ação (RF12)
-  const [modalReagendar, setModalReagendar] = useState<ItemBanca | null>(null);
-  const [novaData, setNovaData] = useState('2026-11-28T10:00');
-  const [novaSala, setNovaSala] = useState('Bloco B - Sala 110');
-  const [modalDetalhes, setModalDetalhes] = useState<ItemBanca | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [detalhes, setDetalhes] = useState<LinhaAgenda | null>(null);
+  const [cancelando, setCancelando] = useState<LinhaAgenda | null>(null);
+  const [reagendando, setReagendando] = useState<LinhaAgenda | null>(null);
+  const [novaData, setNovaData] = useState('');
+  const [novaHora, setNovaHora] = useState('');
+  const [novaSala, setNovaSala] = useState('');
+  const [erroReagendamento, setErroReagendamento] = useState<string | null>(null);
 
-  useEffect(() => {
-    const carregar = async () => {
-      try {
-        const [listaBancas, tccs, alunos, usuarios, salas, membros] = await Promise.all([
-          bancaService.listar(),
+  const carregar = useCallback(async () => {
+    setCarregando(true);
+    try {
+      const [listaBancas, tccs, alunos, usuarios, listaSalas, membros, professores, periodos] =
+        await Promise.all([
+          bancaService.listar({ _sort: 'dataHoraInicio', _order: 'asc' }),
           tccService.listar(),
           alunoService.listar(),
           usuarioService.listar(),
           salaService.listar(),
           membroBancaService.listar(),
+          professorService.listar(),
+          periodoService.listar(),
         ]);
 
-        const formatarData = (iso: string) =>
-          new Date(iso).toLocaleString('pt-BR', {
-            day: '2-digit',
-            month: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit',
-          });
+      setBancas(listaBancas);
+      setSalas(listaSalas);
+      setPeriodo(periodos[periodos.length - 1] ?? null);
 
-        const fimDa = (b: Banca) =>
-          new Date(b.dataHoraInicio).getTime() + b.duracaoMinutos * 60000;
-
-        const ativa = (b: Banca) => b.status !== 'CANCELADA' && b.status !== 'REALIZADA';
-
-        setBancas(
-          listaBancas.map((b) => {
-            const tcc = tccs.find((t) => t.id === b.tccId);
-            const aluno = alunos.find((a) => a.id === tcc?.alunoId);
-            const usuario = usuarios.find((u) => u.id === aluno?.usuarioId);
-            const sala = salas.find((s) => s.id === b.salaId);
-            const membrosDaBanca = membros.filter(
-              (m) => m.bancaId === b.id && m.papel !== 'SUPLENTE'
-            );
-            const aceitos = membrosDaBanca.filter((m) => m.statusConvite === 'ACEITO').length;
-            const conflitante = listaBancas.find(
-              (outra) =>
-                outra.id !== b.id &&
-                b.salaId !== null &&
-                outra.salaId === b.salaId &&
-                ativa(b) &&
-                ativa(outra) &&
-                new Date(outra.dataHoraInicio).getTime() < fimDa(b) &&
-                new Date(b.dataHoraInicio).getTime() < fimDa(outra)
-            );
-
-            return {
-              id: b.id,
-              dataHoraFormatada: formatarData(b.dataHoraInicio),
-              alunoNome: usuario?.nome ?? '—',
-              titulo: tcc?.titulo ?? '—',
-              salaNome: sala ? `${sala.bloco} - ${sala.nome}` : 'Remota',
-              membrosResumo: membrosDaBanca.length
-                ? `${aceitos}/${membrosDaBanca.length} aceitos`
-                : '—',
-              status: b.status,
-              temConflito: Boolean(conflitante),
-              mensagemConflito: conflitante ? 'Sala ocupada' : undefined,
-            };
-          })
-        );
-      } catch {
-        setFeedback('Não foi possível carregar as bancas. Verifique se a API está rodando.');
-      }
-    };
-
-    carregar();
+      setLinhas(
+        listaBancas.map((b) => {
+          const tcc = tccs.find((t) => t.id === b.tccId) ?? null;
+          const aluno = alunos.find((a) => a.id === tcc?.alunoId);
+          const usuarioAluno = usuarios.find((u) => u.id === aluno?.usuarioId);
+          const membrosDaBanca = membros
+            .filter((m) => m.bancaId === b.id)
+            .map((m) => {
+              const professor = professores.find((p) => p.id === m.professorId);
+              const usuario = usuarios.find((u) => u.id === professor?.usuarioId);
+              return { ...m, nome: usuario?.nome ?? '—', usuarioId: usuario?.id ?? 0 };
+            });
+          return {
+            id: b.id,
+            banca: b,
+            tcc,
+            alunoNome: usuarioAluno?.nome ?? '—',
+            alunoUsuarioId: usuarioAluno?.id ?? null,
+            sala: listaSalas.find((s) => s.id === b.salaId) ?? null,
+            membros: membrosDaBanca,
+            conflito: bancaAtiva(b) ? encontrarConflitoDeSala(b, listaBancas) ?? null : null,
+          };
+        })
+      );
+    } catch {
+      setMensagem({ tipo: 'danger', texto: 'Não foi possível carregar as bancas. Verifique se a API está rodando.' });
+    } finally {
+      setCarregando(false);
+    }
   }, []);
 
-  // Ações de confirmar e reagendar
-  const handleConfirmar = (id: number) => {
-    setBancas((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, status: 'CONFIRMADA', temConflito: false } : b))
-    );
-    setFeedback('Banca confirmada com sucesso!');
+  useEffect(() => {
+    carregar();
+  }, [carregar]);
+
+  const notificar = async (linha: LinhaAgenda, tipo: 'AGENDAMENTO' | 'LEMBRETE', texto: string) => {
+    const destinatarios = [
+      linha.alunoUsuarioId,
+      ...linha.membros.map((m) => m.usuarioId),
+    ].filter((id): id is number => Boolean(id));
+    const enviadaEm = new Date().toISOString();
+    for (const usuarioId of destinatarios) {
+      await notificacaoService.criar({ usuarioId, bancaId: linha.banca.id, tipo, mensagem: texto, lida: false, enviadaEm });
+    }
   };
 
-  const handleSalvarReagendamento = () => {
-    if (!modalReagendar) return;
-    setBancas((prev) =>
-      prev.map((b) =>
-        b.id === modalReagendar.id
-          ? {
-              ...b,
-              dataHoraFormatada: '28/11 10:00',
-              salaNome: novaSala.includes('110') ? 'B-110' : 'C-204',
-              temConflito: false,
-              status: 'SOLICITADA',
-            }
-          : b
-      )
-    );
-    setFeedback(`Banca de ${modalReagendar.alunoNome} reagendada com sucesso!`);
-    setModalReagendar(null);
+  const executar = async (acao: () => Promise<void>, sucesso: string) => {
+    setProcessando(true);
+    setMensagem(null);
+    try {
+      await acao();
+      setMensagem({ tipo: 'success', texto: sucesso });
+      await carregar();
+    } catch {
+      setMensagem({ tipo: 'danger', texto: 'Não foi possível concluir a ação. Tente novamente.' });
+    } finally {
+      setProcessando(false);
+    }
   };
 
-  const handleExportarCsv = () => {
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      'Data,Aluno,Titulo,Sala,Membros,Status\n' +
+  const confirmar = (linha: LinhaAgenda) =>
+    executar(async () => {
+      await bancaService.atualizar(linha.banca.id, { status: 'CONFIRMADA' });
+      if (linha.tcc) await tccService.atualizarStatus(linha.tcc.id, 'AGENDADO');
+      await notificar(
+        linha,
+        'AGENDAMENTO',
+        `Banca de ${linha.alunoNome} confirmada para ${formatarDataHora(linha.banca.dataHoraInicio)} (${nomeDaSala(
+          linha.sala
+        )}).`
+      );
+    }, `Banca de ${linha.alunoNome} confirmada.`);
+
+  const cancelar = async () => {
+    if (!cancelando) return;
+    const linha = cancelando;
+    setCancelando(null);
+    await executar(async () => {
+      await bancaService.atualizar(linha.banca.id, { status: 'CANCELADA' });
+      if (linha.tcc && linha.tcc.status === 'AGENDADO') {
+        await tccService.atualizarStatus(linha.tcc.id, 'APTO_BANCA');
+      }
+      await notificar(
+        linha,
+        'AGENDAMENTO',
+        `A banca de ${linha.alunoNome} marcada para ${formatarDataHora(linha.banca.dataHoraInicio)} foi cancelada.`
+      );
+    }, `Banca de ${linha.alunoNome} cancelada.`);
+  };
+
+  const abrirReagendamento = (linha: LinhaAgenda) => {
+    setReagendando(linha);
+    setNovaData(linha.banca.dataHoraInicio.slice(0, 10));
+    setNovaHora(linha.banca.dataHoraInicio.slice(11, 16));
+    setNovaSala(linha.banca.salaId ? String(linha.banca.salaId) : '');
+    setErroReagendamento(null);
+  };
+
+  const salvarReagendamento = async () => {
+    if (!reagendando) return;
+    const linha = reagendando;
+    if (!novaData || !novaHora) {
+      setErroReagendamento('Informe a nova data e o novo horário.');
+      return;
+    }
+    const usaSala = linha.banca.modalidade !== 'REMOTA';
+    if (usaSala && !novaSala) {
+      setErroReagendamento('Selecione a sala.');
+      return;
+    }
+    const dataHoraInicio = `${novaData}T${novaHora}:00`;
+    const salaId = usaSala ? Number(novaSala) : null;
+    const conflito = encontrarConflitoDeSala(
+      { id: linha.banca.id, salaId, dataHoraInicio, duracaoMinutos: linha.banca.duracaoMinutos },
       bancas
-        .map((b) => `"${b.dataHoraFormatada}","${b.alunoNome}","${b.titulo}","${b.salaNome}","${b.membrosResumo}","${b.status}"`)
-        .join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', 'agenda_bancas_2026_2.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    );
+    if (conflito) {
+      setErroReagendamento(
+        `Sala ocupada: já existe uma banca às ${formatarDataHora(conflito.dataHoraInicio)} nesse intervalo.`
+      );
+      return;
+    }
+
+    setReagendando(null);
+    await executar(async () => {
+      await bancaService.atualizar(linha.banca.id, { dataHoraInicio, salaId, status: 'REAGENDADA' });
+      await notificar(
+        linha,
+        'AGENDAMENTO',
+        `A banca de ${linha.alunoNome} foi reagendada para ${formatarDataHora(dataHoraInicio)}.`
+      );
+    }, `Banca de ${linha.alunoNome} reagendada para ${formatarDataHora(dataHoraInicio)}.`);
   };
 
-  // Filtragem
-  const bancasFiltradas = bancas.filter((b) => {
-    const matchBusca =
-      b.alunoNome.toLowerCase().includes(busca.toLowerCase()) ||
-      b.titulo.toLowerCase().includes(busca.toLowerCase());
-    const matchStatus = filtroStatus === 'TODOS' || b.status === filtroStatus;
-    return matchBusca && matchStatus;
+  const exportarCsv = () => {
+    const cabecalho = 'Data,Aluno,Titulo,Sala,Membros,Status';
+    const corpo = linhas.map((l) =>
+      [
+        formatarDataHora(l.banca.dataHoraInicio),
+        l.alunoNome,
+        l.tcc?.titulo ?? '',
+        nomeDaSala(l.sala),
+        l.membros.map((m) => `${m.nome} (${m.papel})`).join('; '),
+        l.banca.status,
+      ]
+        .map((campo) => `"${campo.replace(/"/g, '""')}"`)
+        .join(',')
+    );
+    const blob = new Blob([[cabecalho, ...corpo].join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `agenda_bancas_${periodo?.descricao ?? 'periodo'}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const termo = busca.trim().toLowerCase();
+  const filtradas = linhas.filter((l) => {
+    const casaBusca =
+      !termo || l.alunoNome.toLowerCase().includes(termo) || (l.tcc?.titulo ?? '').toLowerCase().includes(termo);
+    const casaStatus = filtroStatus === 'TODOS' || l.banca.status === filtroStatus;
+    return casaBusca && casaStatus;
   });
+
+  const contar = (...status: StatusBanca[]) => linhas.filter((l) => status.includes(l.banca.status)).length;
+  const metricas = [
+    { rotulo: 'Solicitadas', valor: contar('SOLICITADA', 'REAGENDADA'), classe: 'text-warning' },
+    { rotulo: 'Confirmadas', valor: contar('CONFIRMADA'), classe: 'text-primary' },
+    { rotulo: 'Realizadas', valor: contar('REALIZADA'), classe: 'text-success' },
+    { rotulo: 'Conflitos', valor: linhas.filter((l) => l.conflito).length, classe: 'text-danger' },
+  ];
+
+  const colunas: Column<LinhaAgenda>[] = [
+    {
+      header: 'Data / hora',
+      render: (l) => <span className="small fw-semibold">{formatarDataHora(l.banca.dataHoraInicio)}</span>,
+    },
+    { header: 'Aluno', render: (l) => <span className="small fw-medium">{l.alunoNome}</span> },
+    {
+      header: 'Título',
+      render: (l) => (
+        <span className="small text-secondary d-inline-block" style={{ maxWidth: '260px' }}>
+          {l.tcc?.titulo ?? '—'}
+        </span>
+      ),
+    },
+    {
+      header: 'Sala',
+      render: (l) => (
+        <span className="small">
+          {nomeDaSala(l.sala)}
+          {l.conflito && <div className="text-danger fw-semibold">⚠️ Sala ocupada</div>}
+        </span>
+      ),
+    },
+    {
+      header: 'Membros',
+      render: (l) => {
+        const titulares = l.membros.filter((m) => m.papel !== 'SUPLENTE');
+        const aceitos = titulares.filter((m) => m.statusConvite === 'ACEITO').length;
+        return (
+          <span className="small text-secondary">
+            {titulares.length ? `${aceitos}/${titulares.length} aceitos` : '—'}
+          </span>
+        );
+      },
+    },
+    {
+      header: 'Status',
+      render: (l) => <Badge variant={varianteStatusBanca[l.banca.status]}>{l.banca.status}</Badge>,
+    },
+  ];
+
+  const acoes = (l: LinhaAgenda) => {
+    const pendente = l.banca.status === 'SOLICITADA' || l.banca.status === 'REAGENDADA';
+    const confirmada = l.banca.status === 'CONFIRMADA';
+    return (
+      <div className="d-flex flex-wrap gap-1">
+        {ehCoordenador && pendente && (
+          <Button
+            variant="success"
+            size="sm"
+            disabled={processando || l.conflito !== null}
+            title={l.conflito ? 'Reagende a banca para resolver o conflito de sala' : undefined}
+            onClick={() => confirmar(l)}
+          >
+            Confirmar
+          </Button>
+        )}
+        {ehCoordenador && (pendente || confirmada) && (
+          <>
+            <Button variant="outline-secondary" size="sm" disabled={processando} onClick={() => abrirReagendamento(l)}>
+              Reagendar
+            </Button>
+            <Button variant="outline-danger" size="sm" disabled={processando} onClick={() => setCancelando(l)}>
+              Cancelar
+            </Button>
+          </>
+        )}
+        <Button variant="outline-primary" size="sm" onClick={() => setDetalhes(l)}>
+          Detalhes
+        </Button>
+      </div>
+    );
+  };
 
   return (
     <div>
-      {/* Cabeçalho e Filtros do Topo */}
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-        <div>
-          <h1 className="h3 fw-bold text-dark mb-1">Agenda de bancas — 2026-2</h1>
-        </div>
+        <h1 className="h3 fw-bold text-dark mb-0">Agenda de bancas{periodo ? ` — ${periodo.descricao}` : ''}</h1>
 
         <div className="d-flex flex-wrap align-items-center gap-2">
-          {/* Busca por aluno ou título */}
           <div className="input-group input-group-sm" style={{ width: '240px' }}>
             <span className="input-group-text bg-white border-end-0">🔍</span>
             <input
@@ -228,226 +368,179 @@ export default function AgendaBancas() {
               onChange={(e) => setBusca(e.target.value)}
             />
           </div>
-
-          {/* Filtro por status */}
           <select
             className="form-select form-select-sm"
-            style={{ width: '160px' }}
+            style={{ width: '170px' }}
             value={filtroStatus}
-            onChange={(e) => setFiltroStatus(e.target.value)}
+            onChange={(e) => setFiltroStatus(e.target.value as FiltroStatus)}
+            aria-label="Filtrar por status"
           >
-            <option value="TODOS">Todos os status</option>
-            <option value="SOLICITADA">Solicitada</option>
-            <option value="CONFIRMADA">Confirmada</option>
-            <option value="REALIZADA">Realizada</option>
-            <option value="CANCELADA">Cancelada</option>
+            {opcoesFiltro.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
           </select>
-
-          {/* Exportar CSV */}
-          <button
-            type="button"
-            className="btn btn-outline-secondary btn-sm fw-medium"
-            onClick={handleExportarCsv}
-          >
+          <Button variant="outline-secondary" size="sm" onClick={exportarCsv} disabled={linhas.length === 0}>
             Exportar CSV
-          </button>
+          </Button>
         </div>
       </div>
 
-      {feedback && (
-        <Alert variant="success" onClose={() => setFeedback(null)}>
-          {feedback}
+      {mensagem && (
+        <Alert variant={mensagem.tipo} onClose={() => setMensagem(null)}>
+          {mensagem.texto}
         </Alert>
       )}
 
-      {/* 4 Cards de Métricas (Figma) */}
       <div className="row g-4 mb-4">
-        <div className="col-6 col-lg-3">
-          <div className="metric-card shadow-sm">
-            <span className="text-secondary small fw-medium">Solicitadas</span>
-            <div className="metric-number text-warning">6</div>
+        {metricas.map((m) => (
+          <div className="col-6 col-lg-3" key={m.rotulo}>
+            <div className="metric-card shadow-sm">
+              <span className="text-secondary small fw-medium">{m.rotulo}</span>
+              <div className={`metric-number ${m.classe}`}>{m.valor}</div>
+            </div>
           </div>
-        </div>
-
-        <div className="col-6 col-lg-3">
-          <div className="metric-card shadow-sm">
-            <span className="text-secondary small fw-medium">Confirmadas</span>
-            <div className="metric-number text-primary">14</div>
-          </div>
-        </div>
-
-        <div className="col-6 col-lg-3">
-          <div className="metric-card shadow-sm">
-            <span className="text-secondary small fw-medium">Realizadas</span>
-            <div className="metric-number text-success">9</div>
-          </div>
-        </div>
-
-        <div className="col-6 col-lg-3">
-          <div className="metric-card shadow-sm">
-            <span className="text-secondary small fw-medium">Conflitos</span>
-            <div className="metric-number text-danger">1</div>
-          </div>
-        </div>
+        ))}
       </div>
 
-      {/* Tabela de Bancas (Figma) */}
       <div className="card shadow-sm border-0 rounded-3">
-        <div className="table-responsive">
-          <table className="table table-hover align-middle mb-0">
-            <thead className="table-light">
-              <tr className="small text-secondary">
-                <th>Data / hora</th>
-                <th>Aluno</th>
-                <th>Título</th>
-                <th>Sala</th>
-                <th>Membros</th>
-                <th>Status</th>
-                <th className="text-end">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {bancasFiltradas.map((b) => (
-                <tr
-                  key={b.id}
-                  className={b.temConflito ? 'table-danger' : ''}
-                  style={b.temConflito ? { backgroundColor: '#ffe4e6' } : {}}
-                >
-                  <td className="small fw-semibold">{b.dataHoraFormatada}</td>
-                  <td className="small text-dark fw-medium">{b.alunoNome}</td>
-                  <td className="small text-secondary" style={{ maxWidth: '280px' }}>
-                    {b.titulo}
-                  </td>
-                  <td className="small text-dark">{b.salaNome}</td>
-                  <td className="small text-secondary">{b.membrosResumo}</td>
-                  <td>
-                    <Badge
-                      variant={
-                        b.status === 'SOLICITADA'
-                          ? 'solicitada'
-                          : b.status === 'CONFIRMADA'
-                          ? 'confirmada'
-                          : b.status === 'REALIZADA'
-                          ? 'realizada'
-                          : 'cancelada'
-                      }
-                    >
-                      {b.status}
-                    </Badge>
-                  </td>
-                  <td className="text-end">
-                    {b.temConflito ? (
-                      <span className="text-danger small fw-semibold d-inline-flex align-items-center gap-1">
-                        <span>⚠️</span> Sala ocupada
-                      </span>
-                    ) : b.status === 'SOLICITADA' ? (
-                      <div className="d-inline-flex gap-1">
-                        <Button
-                          variant="success"
-                          size="sm"
-                          className="py-1 px-2"
-                          onClick={() => handleConfirmar(b.id)}
-                        >
-                          Confirmar
-                        </Button>
-                        <Button
-                          variant="outline-secondary"
-                          size="sm"
-                          className="py-1 px-2"
-                          onClick={() => setModalReagendar(b)}
-                        >
-                          Reagendar
-                        </Button>
-                      </div>
-                    ) : b.status === 'CONFIRMADA' ? (
-                      <Button
-                        variant="outline-primary"
-                        size="sm"
-                        className="py-1 px-2"
-                        onClick={() => setModalDetalhes(b)}
-                      >
-                        Detalhes
-                      </Button>
-                    ) : b.status === 'REALIZADA' ? (
-                      <Button
-                        variant="outline-secondary"
-                        size="sm"
-                        className="py-1 px-2"
-                        onClick={() => alert(`Ata da banca de ${b.alunoNome} gerada e disponível para download.`)}
-                      >
-                        Ata
-                      </Button>
-                    ) : (
-                      <span className="text-muted small">—</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {carregando ? (
+          <div className="d-flex justify-content-center py-5">
+            <div className="spinner-border text-primary" role="status">
+              <span className="visually-hidden">Carregando...</span>
+            </div>
+          </div>
+        ) : (
+          <Table
+            columns={colunas}
+            data={filtradas}
+            renderActions={acoes}
+            rowClassName={(l) => (l.conflito ? 'table-danger' : '')}
+          />
+        )}
       </div>
 
-      {/* Modal de Reagendamento (RF12) */}
       <Modal
-        show={modalReagendar !== null}
-        title={`Reagendar Banca — ${modalReagendar?.alunoNome}`}
-        onClose={() => setModalReagendar(null)}
+        show={reagendando !== null}
+        title={`Reagendar banca — ${reagendando?.alunoNome ?? ''}`}
+        onClose={() => setReagendando(null)}
       >
-        <div className="mb-3">
-          <label className="form-label small fw-semibold">Nova Data e Horário</label>
-          <input
-            type="datetime-local"
-            className="form-control"
-            value={novaData}
-            onChange={(e) => setNovaData(e.target.value)}
-          />
+        {erroReagendamento && <Alert variant="danger">{erroReagendamento}</Alert>}
+        <div className="row">
+          <div className="col-6">
+            <Input
+              label="Nova data"
+              type="date"
+              name="novaData"
+              value={novaData}
+              min={periodo?.inicioAgendamento}
+              max={periodo?.fimAgendamento}
+              onChange={(e) => setNovaData(e.target.value)}
+            />
+          </div>
+          <div className="col-6">
+            <Input
+              label="Novo horário"
+              type="time"
+              name="novaHora"
+              value={novaHora}
+              onChange={(e) => setNovaHora(e.target.value)}
+            />
+          </div>
         </div>
-        <div className="mb-4">
-          <label className="form-label small fw-semibold">Nova Sala / Local</label>
-          <select
-            className="form-select"
+        {reagendando?.banca.modalidade !== 'REMOTA' && (
+          <Select
+            label="Sala"
+            name="novaSala"
             value={novaSala}
             onChange={(e) => setNovaSala(e.target.value)}
-          >
-            <option value="Bloco B - Sala 110">Bloco B – Sala 110 (Livre)</option>
-            <option value="Bloco A - Auditório Central">Bloco A – Auditório Central (Livre)</option>
-            <option value="Remota">Reunião Virtual Remota</option>
-          </select>
-        </div>
+            options={salas.map((s) => ({ value: s.id, label: `${s.bloco} – ${s.nome} (${s.capacidade} lugares)` }))}
+          />
+        )}
+        {periodo && (
+          <p className="small text-muted">
+            Janela de agendamento: {formatarData(periodo.inicioAgendamento)} a {formatarData(periodo.fimAgendamento)}.
+          </p>
+        )}
         <div className="d-flex justify-content-end gap-2">
-          <Button variant="secondary" onClick={() => setModalReagendar(null)}>
-            Cancelar
+          <Button variant="outline-secondary" onClick={() => setReagendando(null)}>
+            Voltar
           </Button>
-          <Button variant="primary" onClick={handleSalvarReagendamento}>
-            Salvar Reagendamento
+          <Button variant="primary" onClick={salvarReagendamento}>
+            Salvar reagendamento
           </Button>
         </div>
       </Modal>
 
-      {/* Modal de Detalhes da Banca */}
-      <Modal
-        show={modalDetalhes !== null}
-        title={`Detalhes da Banca — ${modalDetalhes?.alunoNome}`}
-        onClose={() => setModalDetalhes(null)}
-      >
-        <div className="mb-2">
-          <strong>Título do Trabalho:</strong> {modalDetalhes?.titulo}
-        </div>
-        <div className="mb-2">
-          <strong>Data e Horário:</strong> {modalDetalhes?.dataHoraFormatada}
-        </div>
-        <div className="mb-2">
-          <strong>Local:</strong> {modalDetalhes?.salaNome}
-        </div>
-        <div className="mb-3">
-          <strong>Membros Confirmados:</strong> {modalDetalhes?.membrosResumo}
-        </div>
-        <div className="d-flex justify-content-end">
-          <Button variant="primary" onClick={() => setModalDetalhes(null)}>
-            Fechar
+      <Modal show={cancelando !== null} title="Cancelar banca" onClose={() => setCancelando(null)}>
+        <p>
+          Cancelar a banca de <strong>{cancelando?.alunoNome}</strong> marcada para{' '}
+          {cancelando && formatarDataHora(cancelando.banca.dataHoraInicio)}? O aluno e os membros serão notificados.
+        </p>
+        <div className="d-flex justify-content-end gap-2">
+          <Button variant="outline-secondary" onClick={() => setCancelando(null)}>
+            Voltar
+          </Button>
+          <Button variant="danger" onClick={cancelar}>
+            Cancelar banca
           </Button>
         </div>
+      </Modal>
+
+      <Modal
+        show={detalhes !== null}
+        title={`Detalhes da banca — ${detalhes?.alunoNome ?? ''}`}
+        onClose={() => setDetalhes(null)}
+      >
+        {detalhes && (
+          <>
+            <p className="fw-semibold mb-2">{detalhes.tcc?.titulo}</p>
+            <ul className="list-unstyled small mb-3">
+              <li>
+                <strong>Data:</strong> {formatarDataHora(detalhes.banca.dataHoraInicio)} ·{' '}
+                {detalhes.banca.duracaoMinutos} min
+              </li>
+              <li>
+                <strong>Modalidade:</strong> {detalhes.banca.modalidade} · {nomeDaSala(detalhes.sala)}
+              </li>
+              {detalhes.banca.linkRemoto && (
+                <li className="text-break">
+                  <strong>Link:</strong> {detalhes.banca.linkRemoto}
+                </li>
+              )}
+              <li>
+                <strong>Status:</strong>{' '}
+                <Badge variant={varianteStatusBanca[detalhes.banca.status]}>{detalhes.banca.status}</Badge>
+              </li>
+              {detalhes.banca.resultado && (
+                <li className="mt-1">
+                  <strong>Resultado:</strong>{' '}
+                  <Badge variant={varianteResultado[detalhes.banca.resultado]}>{detalhes.banca.resultado}</Badge>{' '}
+                  · nota final {detalhes.banca.notaFinal?.toFixed(2).replace('.', ',')}
+                </li>
+              )}
+              {detalhes.banca.prazoCorrecoes && (
+                <li>
+                  <strong>Prazo para correções:</strong> {formatarData(detalhes.banca.prazoCorrecoes)}
+                </li>
+              )}
+            </ul>
+            <div className="fw-semibold small mb-1">Membros</div>
+            <ul className="small mb-3">
+              {detalhes.membros.map((m) => (
+                <li key={m.id}>
+                  {m.nome} — {m.papel} · convite {m.statusConvite}
+                </li>
+              ))}
+            </ul>
+            <div className="d-flex justify-content-end">
+              <Button variant="primary" onClick={() => setDetalhes(null)}>
+                Fechar
+              </Button>
+            </div>
+          </>
+        )}
       </Modal>
     </div>
   );

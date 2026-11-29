@@ -1,5 +1,6 @@
 import type { BadgeVariant } from '../components/Badge';
 import type { StatusArquivoTcc } from '../models/ArquivoTcc';
+import type { ResultadoBanca, StatusBanca } from '../models/Banca';
 import type { StatusTcc } from '../models/Tcc';
 
 export function formatarTamanho(bytes: number): string {
@@ -20,6 +21,20 @@ export const varianteStatusArquivo: Record<StatusArquivoTcc, BadgeVariant> = {
   APROVADO_ORIENTADOR: 'aprovado',
   REJEITADO: 'rejeitado',
   PUBLICADO: 'info',
+};
+
+export const varianteStatusBanca: Record<StatusBanca, BadgeVariant> = {
+  SOLICITADA: 'solicitada',
+  REAGENDADA: 'warning',
+  CONFIRMADA: 'confirmada',
+  REALIZADA: 'realizada',
+  CANCELADA: 'cancelada',
+};
+
+export const varianteResultado: Record<ResultadoBanca, BadgeVariant> = {
+  APROVADO: 'aprovado',
+  APROVADO_COM_RESSALVAS: 'warning',
+  REPROVADO: 'rejeitado',
 };
 
 export const varianteStatusTcc: Record<StatusTcc, BadgeVariant> = {

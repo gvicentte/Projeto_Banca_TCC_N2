@@ -1,7 +1,23 @@
 const BASE_URL = 'http://localhost:3001';
 
+const TENTATIVAS = 5;
+const ESPERA_ENTRE_TENTATIVAS_MS = 400;
+
+const esperar = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function buscarComRepeticao(url: string, options: RequestInit): Promise<Response> {
+  for (let tentativa = 1; ; tentativa++) {
+    try {
+      return await fetch(url, options);
+    } catch (erro) {
+      if (tentativa >= TENTATIVAS) throw erro;
+      await esperar(ESPERA_ENTRE_TENTATIVAS_MS * tentativa);
+    }
+  }
+}
+
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const resp = await fetch(`${BASE_URL}${path}`, {
+  const resp = await buscarComRepeticao(`${BASE_URL}${path}`, {
     headers: { 'Content-Type': 'application/json' },
     ...options,
   });
