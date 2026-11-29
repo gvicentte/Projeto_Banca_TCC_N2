@@ -27,10 +27,18 @@ export default function Sidebar() {
             </li>
             <li className="sidebar-item">
               <Link
+                to="/meu-tcc"
+                className={`sidebar-link ${location.pathname === '/meu-tcc' ? 'active' : ''}`}
+              >
+                <span>📝</span> Meu TCC
+              </Link>
+            </li>
+            <li className="sidebar-item">
+              <Link
                 to="/envio-pdf"
                 className={`sidebar-link ${location.pathname === '/envio-pdf' ? 'active' : ''}`}
               >
-                <span>📄</span> Meu TCC / PDF
+                <span>📄</span> Envio do PDF
               </Link>
             </li>
             <li className="sidebar-item">
@@ -56,10 +64,10 @@ export default function Sidebar() {
             </li>
             <li className="sidebar-item">
               <Link
-                to="/painel-aluno"
-                className={`sidebar-link ${location.pathname === '/painel-aluno' ? 'active' : ''}`}
+                to="/aprovacao-pdf"
+                className={`sidebar-link ${location.pathname === '/aprovacao-pdf' ? 'active' : ''}`}
               >
-                <span>👥</span> Orientandos
+                <span>👥</span> Orientandos / PDFs
               </Link>
             </li>
             <li className="sidebar-item">

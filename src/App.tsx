@@ -3,6 +3,8 @@ import { AuthProvider } from './context/AuthContext';
 import Login from './pages/Login';
 import PainelAluno from './pages/PainelAluno';
 import EnvioPdf from './pages/EnvioPdf';
+import CadastroTcc from './pages/CadastroTcc';
+import AprovacaoPdf from './pages/AprovacaoPdf';
 import SolicitarBanca from './pages/SolicitarBanca';
 import AgendaBancas from './pages/AgendaBancas';
 import AvaliacaoBanca from './pages/AvaliacaoBanca';
@@ -34,7 +36,9 @@ function AppLayout() {
           <Routes>
             <Route path="/" element={<Navigate to="/painel-aluno" replace />} />
             <Route path="/painel-aluno" element={<PainelAluno />} />
+            <Route path="/meu-tcc" element={<CadastroTcc />} />
             <Route path="/envio-pdf" element={<EnvioPdf />} />
+            <Route path="/aprovacao-pdf" element={<AprovacaoPdf />} />
             <Route path="/solicitar-banca" element={<SolicitarBanca />} />
             <Route path="/agenda-bancas" element={<AgendaBancas />} />
             <Route path="/avaliacao-banca" element={<AvaliacaoBanca />} />

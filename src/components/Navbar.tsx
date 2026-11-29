@@ -6,6 +6,8 @@ export default function Navbar() {
 
   const mockUsers = [
     { id: 1, nome: 'Mariana Oliveira', email: 'mariana@univ.edu.br', perfil: 'ALUNO' as const, ativo: true },
+    { id: 11, nome: 'João Pereira', email: 'joao@univ.edu.br', perfil: 'ALUNO' as const, ativo: true },
+    { id: 12, nome: 'Ana Souza', email: 'ana@univ.edu.br', perfil: 'ALUNO' as const, ativo: true },
     { id: 2, nome: 'Prof. Dr. Carlos Lima', email: 'carlos@univ.edu.br', perfil: 'PROFESSOR' as const, ativo: true },
     { id: 3, nome: 'Profa. Dra. Marta Alves', email: 'marta@univ.edu.br', perfil: 'PROFESSOR' as const, ativo: true },
     { id: 5, nome: 'Profa. Helena Costa', email: 'helena@univ.edu.br', perfil: 'COORDENADOR' as const, ativo: true },
