@@ -4,6 +4,11 @@ import Button from '../components/Button';
 import Card from '../components/Card';
 import TextArea from '../components/TextArea';
 import Alert from '../components/Alert';
+import { useAuth } from '../context/AuthContext';
+import type { ArquivoTcc, StatusArquivoTcc } from '../models/ArquivoTcc';
+import { alunoService } from '../services/alunoService';
+import { arquivoService } from '../services/arquivoService';
+import { tccService } from '../services/tccService';
 
 interface VersaoArquivo {
   id: number;
@@ -11,12 +16,13 @@ interface VersaoArquivo {
   tipo: string;
   enviadoEm: string;
   tamanho: string;
-  status: 'PENDENTE' | 'APROVADO_ORIENTADOR' | 'REJEITADO' | 'PUBLICADO';
+  status: StatusArquivoTcc;
   hashSha256?: string;
   nomeOriginal: string;
 }
 
 export default function EnvioPdf() {
+  const { user } = useAuth();
   const [tipoEnvio, setTipoEnvio] = useState('PRE_BANCA');
   const [observacao, setObservacao] = useState('Ajustei a seção de resultados conforme a reunião.');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -50,25 +56,37 @@ export default function EnvioPdf() {
   ]);
 
   useEffect(() => {
-    fetch('http://localhost:3001/arquivos')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && data.length > 0) {
-          const formatados = data.map((item: any) => ({
+    if (!user) return;
+
+    const carregar = async () => {
+      try {
+        const aluno = await alunoService.buscarPorUsuarioId(user.id);
+        if (!aluno) return;
+        const tccs = await tccService.buscarPorAlunoId(aluno.id);
+        if (tccs.length === 0) return;
+        const arquivos: ArquivoTcc[] = await arquivoService.listarPorTccId(tccs[0].id);
+        setHistorico(
+          arquivos.map((item) => ({
             id: item.id,
             versao: item.versao,
             tipo: item.tipo,
-            enviadoEm: item.enviadoEm,
+            enviadoEm: new Date(item.enviadoEm).toLocaleString('pt-BR', {
+              dateStyle: 'short',
+              timeStyle: 'short',
+            }),
             tamanho: `${(item.tamanhoBytes / (1024 * 1024)).toFixed(1)} MB`,
             status: item.status,
             hashSha256: item.hashSha256,
             nomeOriginal: item.nomeOriginal,
-          }));
-          setHistorico(formatados);
-        }
-      })
-      .catch(() => {});
-  }, []);
+          }))
+        );
+      } catch {
+        setAlertMsg({ type: 'danger', text: 'Não foi possível carregar o histórico de versões.' });
+      }
+    };
+
+    carregar();
+  }, [user]);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     setAlertMsg(null);

@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import { useAuth } from '../context/AuthContext';
+import { alunoService } from '../services/alunoService';
+import { notificacaoService } from '../services/notificacaoService';
+import { professorService } from '../services/professorService';
+import { tccService } from '../services/tccService';
+import { usuarioService } from '../services/usuarioService';
 
 interface NotificacaoItem {
   id: number;
@@ -39,29 +44,49 @@ export default function PainelAluno() {
   ]);
 
   useEffect(() => {
-    // Tenta carregar dados do JSON Server
-    fetch('http://localhost:3001/tccs?alunoId=1')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && data.length > 0) {
-          setTcc((prev) => ({
-            ...prev,
-            titulo: data[0].titulo || prev.titulo,
-            status: data[0].status || prev.status,
-          }));
-        }
-      })
-      .catch(() => {});
+    if (!user) return;
 
-    fetch('http://localhost:3001/notificacoes')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && data.length > 0) {
-          setNotificacoes(data);
+    const nomeDoProfessor = async (professorId: number | null): Promise<string> => {
+      if (professorId === null) return '—';
+      const professor = await professorService.buscarPorId(professorId);
+      const usuario = await usuarioService.buscarPorId(professor.usuarioId);
+      return usuario.nome;
+    };
+
+    const carregar = async () => {
+      try {
+        const aluno = await alunoService.buscarPorUsuarioId(user.id);
+        if (aluno) {
+          const tccs = await tccService.buscarPorAlunoId(aluno.id);
+          if (tccs.length > 0) {
+            const atual = tccs[0];
+            const [orientador, coorientadora] = await Promise.all([
+              nomeDoProfessor(atual.orientadorId),
+              nomeDoProfessor(atual.coorientadorId),
+            ]);
+            setTcc({ titulo: atual.titulo, orientador, coorientadora, status: atual.status });
+          }
         }
-      })
-      .catch(() => {});
-  }, []);
+
+        const lista = await notificacaoService.listarPorUsuarioId(user.id);
+        setNotificacoes(
+          lista.map((n) => ({
+            id: n.id,
+            mensagem: n.mensagem,
+            tempo: new Date(n.enviadaEm).toLocaleString('pt-BR', {
+              dateStyle: 'short',
+              timeStyle: 'short',
+            }),
+            tipo: n.tipo === 'ENVIO_ARQUIVO' || n.tipo === 'RESULTADO' ? 'sucesso' : 'info',
+          }))
+        );
+      } catch {
+        setNotificacoes([]);
+      }
+    };
+
+    carregar();
+  }, [user]);
 
   const primeiroNome = user?.nome ? user.nome.split(' ')[0] : 'Mariana';
 

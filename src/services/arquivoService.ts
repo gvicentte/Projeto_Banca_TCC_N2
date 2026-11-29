@@ -1,13 +1,12 @@
-import { request } from './api';
-import type { ArquivoTcc } from '../models/ArquivoTcc';
+import { criarCrudService, request } from './api';
+import type { ArquivoTcc, NovoArquivoTcc } from '../models/ArquivoTcc';
+
+const crud = criarCrudService<ArquivoTcc, NovoArquivoTcc>('arquivos');
 
 export const arquivoService = {
-  listarPorTccId: (tccId: number) => request<ArquivoTcc[]>(`/arquivos?tccId=${tccId}`),
-  criar: (dados: Omit<ArquivoTcc, 'id'>) =>
-    request<ArquivoTcc>('/arquivos', { method: 'POST', body: JSON.stringify(dados) }),
+  ...crud,
+  listarPorTccId: (tccId: number) =>
+    request<ArquivoTcc[]>(`/arquivos?tccId=${tccId}&_sort=versao&_order=desc`),
   atualizarStatus: (id: number, status: ArquivoTcc['status'], observacao?: string) =>
-    request<ArquivoTcc>(`/arquivos/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status, observacao }),
-    }),
+    crud.atualizar(id, { status, observacao }),
 };

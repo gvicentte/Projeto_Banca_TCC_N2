@@ -4,12 +4,13 @@ import Card from '../components/Card';
 import Modal from '../components/Modal';
 import Input from '../components/Input';
 import Alert from '../components/Alert';
+import type { TitulacaoProfessor } from '../models/Professor';
 
 interface ProfessorItem {
   id: number;
   nome: string;
   siape: string;
-  titulacao: 'ESPECIALISTA' | 'MESTRE' | 'DOUTOR';
+  titulacao: TitulacaoProfessor;
   areaAtuacao: string;
   externo: boolean;
   instituicaoOrigem: string;
@@ -58,7 +59,7 @@ export default function Professores() {
   const [modalAberto, setModalAberto] = useState(false);
   const [nome, setNome] = useState('');
   const [siape, setSiape] = useState('');
-  const [titulacao, setTitulacao] = useState<'ESPECIALISTA' | 'MESTRE' | 'DOUTOR'>('DOUTOR');
+  const [titulacao, setTitulacao] = useState<TitulacaoProfessor>('DOUTOR');
   const [areaAtuacao, setAreaAtuacao] = useState('');
   const [externo, setExterno] = useState(false);
   const [instituicao, setInstituicao] = useState('Universidade');
@@ -162,7 +163,7 @@ export default function Professores() {
             <select
               className="form-select"
               value={titulacao}
-              onChange={(e) => setTitulacao(e.target.value as any)}
+              onChange={(e) => setTitulacao(e.target.value as TitulacaoProfessor)}
             >
               <option value="ESPECIALISTA">Especialista</option>
               <option value="MESTRE">Mestre</option>

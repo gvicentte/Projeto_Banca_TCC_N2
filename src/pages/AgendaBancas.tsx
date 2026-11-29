@@ -3,6 +3,13 @@ import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Modal from '../components/Modal';
 import Alert from '../components/Alert';
+import type { Banca, StatusBanca } from '../models/Banca';
+import { alunoService } from '../services/alunoService';
+import { bancaService } from '../services/bancaService';
+import { membroBancaService } from '../services/membroBancaService';
+import { salaService } from '../services/salaService';
+import { tccService } from '../services/tccService';
+import { usuarioService } from '../services/usuarioService';
 
 interface ItemBanca {
   id: number;
@@ -11,7 +18,7 @@ interface ItemBanca {
   titulo: string;
   salaNome: string;
   membrosResumo: string;
-  status: 'SOLICITADA' | 'CONFIRMADA' | 'REALIZADA' | 'CANCELADA' | 'REAGENDADA';
+  status: StatusBanca;
   temConflito?: boolean;
   mensagemConflito?: string;
 }
@@ -81,14 +88,72 @@ export default function AgendaBancas() {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('http://localhost:3001/bancas')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && data.length > 0) {
-          setBancas(data);
-        }
-      })
-      .catch(() => {});
+    const carregar = async () => {
+      try {
+        const [listaBancas, tccs, alunos, usuarios, salas, membros] = await Promise.all([
+          bancaService.listar(),
+          tccService.listar(),
+          alunoService.listar(),
+          usuarioService.listar(),
+          salaService.listar(),
+          membroBancaService.listar(),
+        ]);
+
+        const formatarData = (iso: string) =>
+          new Date(iso).toLocaleString('pt-BR', {
+            day: '2-digit',
+            month: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+
+        const fimDa = (b: Banca) =>
+          new Date(b.dataHoraInicio).getTime() + b.duracaoMinutos * 60000;
+
+        const ativa = (b: Banca) => b.status !== 'CANCELADA' && b.status !== 'REALIZADA';
+
+        setBancas(
+          listaBancas.map((b) => {
+            const tcc = tccs.find((t) => t.id === b.tccId);
+            const aluno = alunos.find((a) => a.id === tcc?.alunoId);
+            const usuario = usuarios.find((u) => u.id === aluno?.usuarioId);
+            const sala = salas.find((s) => s.id === b.salaId);
+            const membrosDaBanca = membros.filter(
+              (m) => m.bancaId === b.id && m.papel !== 'SUPLENTE'
+            );
+            const aceitos = membrosDaBanca.filter((m) => m.statusConvite === 'ACEITO').length;
+            const conflitante = listaBancas.find(
+              (outra) =>
+                outra.id !== b.id &&
+                b.salaId !== null &&
+                outra.salaId === b.salaId &&
+                ativa(b) &&
+                ativa(outra) &&
+                new Date(outra.dataHoraInicio).getTime() < fimDa(b) &&
+                new Date(b.dataHoraInicio).getTime() < fimDa(outra)
+            );
+
+            return {
+              id: b.id,
+              dataHoraFormatada: formatarData(b.dataHoraInicio),
+              alunoNome: usuario?.nome ?? '—',
+              titulo: tcc?.titulo ?? '—',
+              salaNome: sala ? `${sala.bloco} - ${sala.nome}` : 'Remota',
+              membrosResumo: membrosDaBanca.length
+                ? `${aceitos}/${membrosDaBanca.length} aceitos`
+                : '—',
+              status: b.status,
+              temConflito: Boolean(conflitante),
+              mensagemConflito: conflitante ? 'Sala ocupada' : undefined,
+            };
+          })
+        );
+      } catch {
+        setFeedback('Não foi possível carregar as bancas. Verifique se a API está rodando.');
+      }
+    };
+
+    carregar();
   }, []);
 
   // Ações de confirmar e reagendar

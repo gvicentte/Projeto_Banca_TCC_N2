@@ -16,3 +16,5 @@ export interface ArquivoTcc {
   status: StatusArquivoTcc;
   observacao?: string;
 }
+
+export type NovoArquivoTcc = Omit<ArquivoTcc, 'id'>;

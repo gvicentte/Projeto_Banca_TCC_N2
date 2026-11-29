@@ -1,15 +1,17 @@
-import { request } from './api';
-import type { Tcc, NovoTcc } from '../models/Tcc';
+import { criarCrudService, request } from './api';
+import type { NovoTcc, Tcc } from '../models/Tcc';
+
+const crud = criarCrudService<Tcc, NovoTcc>('tccs');
 
 export const tccService = {
-  listar: () => request<Tcc[]>('/tccs'),
-  buscarPorId: (id: number) => request<Tcc>(`/tccs/${id}`),
-  buscarPorAlunoId: (alunoId: number) => request<Tcc[]>(`/tccs?alunoId=${alunoId}`),
+  ...crud,
   criar: (dados: NovoTcc) =>
     request<Tcc>('/tccs', {
       method: 'POST',
       body: JSON.stringify({ ...dados, status: 'EM_ANDAMENTO', criadoEm: new Date().toISOString() }),
     }),
-  atualizarStatus: (id: number, status: Tcc['status']) =>
-    request<Tcc>(`/tccs/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+  buscarPorAlunoId: (alunoId: number) => request<Tcc[]>(`/tccs?alunoId=${alunoId}`),
+  listarPorOrientadorId: (orientadorId: number) =>
+    request<Tcc[]>(`/tccs?orientadorId=${orientadorId}`),
+  atualizarStatus: (id: number, status: Tcc['status']) => crud.atualizar(id, { status }),
 };

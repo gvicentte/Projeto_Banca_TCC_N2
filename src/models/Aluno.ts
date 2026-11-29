@@ -4,3 +4,5 @@ export interface Aluno {
   cursoId: number;
   matricula: string;
 }
+
+export type NovoAluno = Omit<Aluno, 'id'>;

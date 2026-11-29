@@ -3,8 +3,11 @@ export interface Avaliacao {
   membroBancaId: number;
   nota: number;
   parecer: string;
+  exigirCorrecoes: boolean;
   registradaEm: string;
 }
+
+export type NovaAvaliacao = Omit<Avaliacao, 'id'>;
 
 export function calcularNotaFinal(avaliacoes: Avaliacao[]): number {
   if (avaliacoes.length === 0) return 0;
