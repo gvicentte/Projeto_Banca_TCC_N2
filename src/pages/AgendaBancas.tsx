@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
+import CalendarioBanca from '../components/CalendarioBanca';
 import Icon from '../components/Icon';
 import Input from '../components/Input';
 import PageHeader from '../components/PageHeader';
@@ -76,6 +77,7 @@ export default function AgendaBancas() {
   const [periodo, setPeriodo] = useState<PeriodoLetivo | null>(null);
   const [busca, setBusca] = useState('');
   const [filtroStatus, setFiltroStatus] = useState<FiltroStatus>('TODOS');
+  const [modoExibicao, setModoExibicao] = useState<'lista' | 'calendario'>('lista');
   const [carregando, setCarregando] = useState(true);
   const [processando, setProcessando] = useState(false);
   const [mensagem, setMensagem] = useState<{ tipo: 'success' | 'danger'; texto: string } | null>(null);
@@ -385,6 +387,24 @@ export default function AgendaBancas() {
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <span className="eyebrow">{filtradas.length} banca(s)</span>
         <div className="d-flex flex-wrap align-items-center gap-2">
+          <div className="btn-group btn-group-sm" role="group" aria-label="Modo de visualização">
+            <button
+              type="button"
+              className={`btn ${modoExibicao === 'lista' ? 'btn-primary' : 'btn-outline-secondary'}`}
+              onClick={() => setModoExibicao('lista')}
+            >
+              <Icon name="list-ul" className="me-1" />
+              Lista
+            </button>
+            <button
+              type="button"
+              className={`btn ${modoExibicao === 'calendario' ? 'btn-primary' : 'btn-outline-secondary'}`}
+              onClick={() => setModoExibicao('calendario')}
+            >
+              <Icon name="calendar3" className="me-1" />
+              Calendário
+            </button>
+          </div>
           <div className="input-group input-group-sm" style={{ width: '240px' }}>
             <span className="input-group-text bg-white border-end-0">
               <Icon name="search" />
@@ -430,12 +450,27 @@ export default function AgendaBancas() {
               <span className="visually-hidden">Carregando...</span>
             </div>
           </div>
-        ) : (
+        ) : modoExibicao === 'lista' ? (
           <Table
             columns={colunas}
             data={filtradas}
             renderActions={acoes}
             rowClassName={(l) => (l.conflito ? 'table-danger' : '')}
+          />
+        ) : (
+          <CalendarioBanca
+            eventos={filtradas.map((l) => ({
+              id: l.id,
+              banca: l.banca,
+              alunoNome: l.alunoNome,
+              tituloTcc: l.tcc?.titulo ?? '—',
+              local: nomeDaSala(l.sala),
+              temConflito: l.conflito !== null,
+            }))}
+            onSelecionar={(id) => {
+              const encontrada = filtradas.find((l) => l.id === id);
+              if (encontrada) setDetalhes(encontrada);
+            }}
           />
         )}
       </div>

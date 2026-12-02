@@ -23,7 +23,12 @@ export type IconName =
   | 'download'
   | 'info-circle'
   | 'clock'
-  | 'plus-lg';
+  | 'plus-lg'
+  | 'list-ul'
+  | 'calendar3'
+  | 'chevron-left'
+  | 'chevron-right'
+  | 'camera-video';
 
 interface IconProps {
   name: IconName;

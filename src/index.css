@@ -1,33 +1,33 @@
 :root {
-  --ink: #1a2327;
-  --ink-2: #243035;
-  --ink-3: #33424a;
-  --ink-text: #e9e6dc;
-  --ink-text-muted: #93a0a4;
+  --ink: #0e0e11;
+  --ink-2: #18181d;
+  --ink-3: #27272f;
+  --ink-text: #f3f1ef;
+  --ink-text-muted: #9f9ca6;
 
-  --paper: #f8f7f2;
+  --paper: #f7f6f4;
   --surface: #ffffff;
-  --surface-muted: #efefea;
-  --line: #e0e1da;
-  --line-strong: #cfd2ca;
+  --surface-muted: #efefec;
+  --line: #e2e0dc;
+  --line-strong: #d0cdc8;
 
-  --text: #1f2629;
-  --text-muted: #5f6b6f;
-  --text-faint: #8a9497;
+  --text: #16161a;
+  --text-muted: #5c5b63;
+  --text-faint: #8c8b94;
 
-  --amber: #d9952b;
-  --amber-strong: #9a6414;
-  --amber-soft: #f2e7d3;
-  --amber-ring: rgba(217, 149, 43, 0.28);
+  --amber: #dc2626;
+  --amber-strong: #b91c1c;
+  --amber-soft: #fde8e8;
+  --amber-ring: rgba(220, 38, 38, 0.28);
 
-  --mist: #dbe3e3;
-  --mist-strong: #b9cacd;
-  --mist-text: #2f4a50;
+  --mist: #e5e5e8;
+  --mist-strong: #c8c8cf;
+  --mist-text: #27272f;
 
-  --ok: #3e7c58;
+  --ok: #2e7d52;
   --ok-soft: #e2eee6;
-  --erro: #a6452f;
-  --erro-soft: #f6e3dc;
+  --erro: #b91c1c;
+  --erro-soft: #fde8e8;
 
   --radius-sm: 6px;
   --radius: 10px;
@@ -42,13 +42,13 @@
   --bs-border-color: var(--line);
   --bs-border-radius: var(--radius-sm);
   --bs-secondary-color: var(--text-muted);
-  --bs-primary-rgb: 154, 100, 20;
-  --bs-success-rgb: 62, 124, 88;
-  --bs-danger-rgb: 166, 69, 47;
-  --bs-warning-rgb: 183, 121, 31;
-  --bs-info-rgb: 47, 74, 80;
-  --bs-link-color-rgb: 154, 100, 20;
-  --bs-link-hover-color-rgb: 26, 35, 39;
+  --bs-primary-rgb: 220, 38, 38;
+  --bs-success-rgb: 46, 125, 82;
+  --bs-danger-rgb: 185, 28, 28;
+  --bs-warning-rgb: 220, 38, 38;
+  --bs-info-rgb: 39, 39, 47;
+  --bs-link-color-rgb: 185, 28, 28;
+  --bs-link-hover-color-rgb: 14, 14, 17;
   --bs-focus-ring-color: var(--amber-ring);
 }
 
@@ -392,17 +392,17 @@ h6,
 
 .btn-primary {
   --bs-btn-color: #fff;
-  --bs-btn-bg: var(--ink);
-  --bs-btn-border-color: var(--ink);
+  --bs-btn-bg: var(--amber);
+  --bs-btn-border-color: var(--amber);
   --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: var(--ink-3);
-  --bs-btn-hover-border-color: var(--ink-3);
+  --bs-btn-hover-bg: var(--amber-strong);
+  --bs-btn-hover-border-color: var(--amber-strong);
   --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: var(--ink-2);
-  --bs-btn-active-border-color: var(--ink-2);
+  --bs-btn-active-bg: #991b1b;
+  --bs-btn-active-border-color: #991b1b;
   --bs-btn-disabled-color: #fff;
-  --bs-btn-disabled-bg: var(--ink-3);
-  --bs-btn-disabled-border-color: var(--ink-3);
+  --bs-btn-disabled-bg: #f87171;
+  --bs-btn-disabled-border-color: #f87171;
 }
 
 .btn-outline-primary {
@@ -470,9 +470,9 @@ h6,
 .btn-warning {
   --bs-btn-bg: var(--amber);
   --bs-btn-border-color: var(--amber);
-  --bs-btn-color: var(--ink);
-  --bs-btn-hover-bg: #c7871f;
-  --bs-btn-hover-border-color: #c7871f;
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: var(--amber-strong);
+  --bs-btn-hover-border-color: var(--amber-strong);
 }
 
 .btn-group > .btn {
@@ -1146,8 +1146,8 @@ h6,
 
 .login-holograma-ativo .login-titulo {
   text-shadow:
-    0 0 28px rgba(217, 149, 43, 0.35),
-    0 0 2px rgba(191, 227, 230, 0.4);
+    0 0 28px rgba(220, 38, 38, 0.45),
+    0 0 2px rgba(255, 255, 255, 0.35);
 }
 
 .holograma {
@@ -1169,9 +1169,9 @@ h6,
 .holograma-veu {
   inset: 0;
   background:
-    radial-gradient(60% 55% at 72% 58%, rgba(217, 149, 43, 0.22), transparent 70%),
-    radial-gradient(45% 40% at 20% 20%, rgba(127, 214, 220, 0.12), transparent 70%),
-    radial-gradient(50% 45% at 90% 10%, rgba(246, 213, 143, 0.1), transparent 70%);
+    radial-gradient(60% 55% at 72% 58%, rgba(220, 38, 38, 0.25), transparent 70%),
+    radial-gradient(45% 40% at 20% 20%, rgba(255, 255, 255, 0.08), transparent 70%),
+    radial-gradient(50% 45% at 90% 10%, rgba(185, 28, 28, 0.16), transparent 70%);
   background-size: 140% 140%;
 }
 
@@ -1693,4 +1693,159 @@ h6,
   .login-capa {
     gap: 1.75rem;
   }
+}
+
+/* Calendário semanal estilo Teams */
+.calendario-teams {
+  background-color: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.calendario-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  background-color: var(--surface);
+}
+
+.calendario-grade {
+  table-layout: fixed;
+  min-width: 760px;
+}
+
+.calendario-grade thead th {
+  background-color: var(--ink);
+  color: var(--ink-text);
+  border-color: var(--ink-3);
+  text-align: center;
+  padding: 0.65rem 0.5rem;
+  font-weight: 500;
+}
+
+.calendario-col-hora {
+  width: 74px;
+}
+
+.calendario-dia-nome {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-text-muted);
+}
+
+.calendario-dia-data {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.calendario-dia-hoje {
+  background-color: var(--amber-strong) !important;
+  color: #fff !important;
+}
+
+.calendario-dia-hoje .calendario-dia-nome {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.calendario-celula-hora {
+  background-color: var(--surface-muted);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+  vertical-align: top;
+  padding-top: 0.6rem !important;
+}
+
+.calendario-slot {
+  height: 82px;
+  vertical-align: top;
+  padding: 0.35rem !important;
+  background-color: var(--surface);
+}
+
+.calendario-slot-hoje {
+  background-color: rgba(220, 38, 38, 0.03);
+}
+
+.calendario-evento {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.5rem;
+  margin-bottom: 0.35rem;
+  background-color: var(--paper);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  cursor: pointer;
+}
+
+.calendario-evento:last-child {
+  margin-bottom: 0;
+}
+
+.calendario-evento:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(14, 14, 17, 0.1);
+}
+
+.calendario-evento-confirmada {
+  border-left-color: var(--ink);
+  background-color: #f4f4f6;
+}
+
+.calendario-evento-solicitada {
+  border-left-color: var(--amber);
+  background-color: #fef6f6;
+}
+
+.calendario-evento-realizada {
+  border-left-color: var(--ok);
+  background-color: var(--ok-soft);
+}
+
+.calendario-evento-cancelada {
+  border-left-color: var(--text-faint);
+  opacity: 0.72;
+}
+
+.calendario-evento-conflito {
+  border-left-color: var(--erro);
+  background-color: var(--erro-soft);
+  border-color: #f5b7b7;
+}
+
+.calendario-evento-hora {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.calendario-evento-aluno {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.calendario-evento-titulo {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.calendario-evento-rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
 }
