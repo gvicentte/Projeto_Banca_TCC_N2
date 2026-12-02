@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { rotaInicialPorPerfil, useAuth } from '../context/AuthContext';
 import Alert from '../components/Alert';
 import Button from '../components/Button';
 import CartaoEspelhado from '../components/CartaoEspelhado';
@@ -62,7 +62,7 @@ export default function Login() {
     };
   }, [hologramaAtivo]);
 
-  const { login, user } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const entrar = async (e: FormEvent) => {
@@ -76,17 +76,11 @@ export default function Login() {
 
     setCarregando(true);
     try {
-      const sucesso = await login(email, senha);
-      if (sucesso) {
-        if (email.includes('helena') || user?.perfil === 'COORDENADOR') {
-          navigate('/agenda-bancas');
-        } else if (email.includes('carlos') || email.includes('marta') || user?.perfil === 'PROFESSOR') {
-          navigate('/agenda-bancas');
-        } else {
-          navigate('/painel-aluno');
-        }
+      const usuarioLogado = await login(email, senha);
+      if (usuarioLogado) {
+        navigate(rotaInicialPorPerfil(usuarioLogado.perfil), { replace: true });
       } else {
-        navigate('/painel-aluno');
+        setErro('Usuário não encontrado. Verifique o e-mail informado.');
       }
     } catch {
       setErro('Erro ao autenticar. Tente novamente.');

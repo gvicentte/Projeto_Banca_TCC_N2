@@ -1,11 +1,16 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import type { Usuario } from '../models/Usuario';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import type { PerfilUsuario, Usuario } from '../models/Usuario';
 
 interface AuthContextType {
   user: Usuario | null;
-  login: (email: string, senha?: string) => Promise<boolean>;
+  login: (email: string, senha?: string) => Promise<Usuario | null>;
   logout: () => void;
-  setUserDirectly: (user: Usuario) => void;
+}
+
+export function rotaInicialPorPerfil(perfil?: PerfilUsuario | null): string {
+  if (perfil === 'COORDENADOR') return '/agenda-bancas';
+  if (perfil === 'PROFESSOR') return '/painel-professor';
+  return '/painel-aluno';
 }
 
 const defaultUser: Usuario = {
@@ -18,9 +23,8 @@ const defaultUser: Usuario = {
 
 const AuthContext = createContext<AuthContextType>({
   user: defaultUser,
-  login: async () => false,
+  login: async () => null,
   logout: () => {},
-  setUserDirectly: () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -44,18 +48,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [user]);
 
-  const login = async (email: string, _senha?: string): Promise<boolean> => {
+  const login = async (email: string, _senha?: string): Promise<Usuario | null> => {
     try {
       const resp = await fetch(`http://localhost:3001/usuarios?email=${encodeURIComponent(email)}`);
       if (resp.ok) {
         const data: Usuario[] = await resp.json();
         if (data.length > 0) {
           setUser(data[0]);
-          return true;
+          return data[0];
         }
       }
     } catch {
-      // Modo offline / fallback simulado
       const mockUsers: Usuario[] = [
         { id: 1, nome: 'Mariana Oliveira', email: 'mariana@univ.edu.br', perfil: 'ALUNO', ativo: true },
         { id: 2, nome: 'Prof. Dr. Carlos Lima', email: 'carlos@univ.edu.br', perfil: 'PROFESSOR', ativo: true },
@@ -65,22 +68,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const found = mockUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
       if (found) {
         setUser(found);
-        return true;
+        return found;
       }
     }
-    return false;
+    return null;
   };
 
   const logout = () => {
     setUser(null);
   };
 
-  const setUserDirectly = (newUser: Usuario) => {
-    setUser(newUser);
-  };
-
   return (
-    <AuthContext.Provider value={{ user, login, logout, setUserDirectly }}>
+    <AuthContext.Provider value={{ user, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
