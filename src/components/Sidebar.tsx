@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { rotaInicialPorPerfil, useAuth } from '../context/AuthContext';
 import type { PerfilUsuario } from '../models/Usuario';
 import Icon, { type IconName } from './Icon';
 import Logo from './Logo';
@@ -18,6 +18,7 @@ const menus: Record<PerfilUsuario, ItemMenu[]> = {
     { rota: '/solicitar-banca', rotulo: 'Solicitar banca', icone: 'calendar-plus' },
   ],
   PROFESSOR: [
+    { rota: '/painel-professor', rotulo: 'Início', icone: 'house' },
     { rota: '/agenda-bancas', rotulo: 'Agenda de bancas', icone: 'calendar-week' },
     { rota: '/aprovacao-pdf', rotulo: 'Orientandos e PDFs', icone: 'people' },
     { rota: '/avaliacao-banca', rotulo: 'Avaliação da banca', icone: 'clipboard-check' },
@@ -43,7 +44,7 @@ export default function Sidebar() {
 
   return (
     <aside className="sidebar">
-      <Link to="/" className="sidebar-brand" aria-label="BancaTCC, página inicial">
+      <Link to={rotaInicialPorPerfil(perfil)} className="sidebar-brand" aria-label="BancaTCC, página inicial">
         <Logo />
       </Link>
 

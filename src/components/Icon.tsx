@@ -28,7 +28,8 @@ export type IconName =
   | 'calendar3'
   | 'chevron-left'
   | 'chevron-right'
-  | 'camera-video';
+  | 'camera-video'
+  | 'envelope-exclamation';
 
 interface IconProps {
   name: IconName;
