@@ -25,13 +25,13 @@ const fimDoTitulo =
   DURACAO_PALAVRA * 0.6;
 
 const atalhos = [
-  { email: 'mariana@univ.edu.br', rotulo: 'Aluna' },
-  { email: 'carlos@univ.edu.br', rotulo: 'Professor' },
+  { email: 'gabrielvicentte@univ.edu.br', rotulo: 'Aluno' },
+  { email: 'roussian@univ.edu.br', rotulo: 'Professor' },
   { email: 'helena@univ.edu.br', rotulo: 'Coordenação' },
 ];
 
 export default function Login() {
-  const [email, setEmail] = useState('mariana@univ.edu.br');
+  const [email, setEmail] = useState('gabrielvicentte@univ.edu.br');
   const [senha, setSenha] = useState('123');
   const [lembrar, setLembrar] = useState(true);
   const [erro, setErro] = useState('');

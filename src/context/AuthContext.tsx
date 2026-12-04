@@ -15,8 +15,8 @@ export function rotaInicialPorPerfil(perfil?: PerfilUsuario | null): string {
 
 const defaultUser: Usuario = {
   id: 1,
-  nome: 'Mariana Oliveira',
-  email: 'mariana@univ.edu.br',
+  nome: 'Gabriel Vicentte dos Santos Ferreira',
+  email: 'gabrielvicentte@univ.edu.br',
   perfil: 'ALUNO',
   ativo: true,
 };
@@ -60,9 +60,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     } catch {
       const mockUsers: Usuario[] = [
-        { id: 1, nome: 'Mariana Oliveira', email: 'mariana@univ.edu.br', perfil: 'ALUNO', ativo: true },
-        { id: 2, nome: 'Prof. Dr. Carlos Lima', email: 'carlos@univ.edu.br', perfil: 'PROFESSOR', ativo: true },
-        { id: 3, nome: 'Profa. Dra. Marta Alves', email: 'marta@univ.edu.br', perfil: 'PROFESSOR', ativo: true },
+        { id: 1, nome: 'Gabriel Vicentte dos Santos Ferreira', email: 'gabrielvicentte@univ.edu.br', perfil: 'ALUNO', ativo: true },
+        { id: 2, nome: 'Prof. Dr. Roussian Di Ramos Alves Gaioso', email: 'roussian@univ.edu.br', perfil: 'PROFESSOR', ativo: true },
+        { id: 3, nome: 'Profa. Dra. Carmen Cecilia Centeno', email: 'Carmen.Cecilia@univ.edu.br', perfil: 'PROFESSOR', ativo: true },
         { id: 5, nome: 'Profa. Helena Costa', email: 'helena@univ.edu.br', perfil: 'COORDENADOR', ativo: true },
       ];
       const found = mockUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
