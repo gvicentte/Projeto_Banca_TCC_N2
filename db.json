@@ -225,7 +225,7 @@
       "titulo": "Classificação de imagens de raio-X com redes neurais convolucionais",
       "resumo": "Estudo e desenvolvimento de modelos CNN para apoio ao diagnóstico de anomalias pulmonares em imagens radiológicas.",
       "palavrasChave": "redes neurais convolucionais, raio-x, diagnóstico, deep learning",
-      "status": "AGENDADO",
+      "status": "APTO_BANCA",
       "criadoEm": "2026-08-10T10:00:00"
     },
     {
@@ -542,7 +542,7 @@
       "duracaoMinutos": 90,
       "modalidade": "PRESENCIAL",
       "linkRemoto": "",
-      "status": "CONFIRMADA",
+      "status": "CANCELADA",
       "notaFinal": null,
       "resultado": null,
       "prazoCorrecoes": null,
@@ -990,6 +990,42 @@
       "lida": false,
       "enviadaEm": "2026-12-02T22:46:32.277Z",
       "id": 24
+    },
+    {
+      "usuarioId": 1,
+      "bancaId": 1,
+      "tipo": "AGENDAMENTO",
+      "mensagem": "A banca de Gabriel Vicentte dos Santos Ferreira marcada para 25/11/2026, 10:00 foi cancelada.",
+      "lida": false,
+      "enviadaEm": "2026-12-04T16:30:14.559Z",
+      "id": 25
+    },
+    {
+      "usuarioId": 2,
+      "bancaId": 1,
+      "tipo": "AGENDAMENTO",
+      "mensagem": "A banca de Gabriel Vicentte dos Santos Ferreira marcada para 25/11/2026, 10:00 foi cancelada.",
+      "lida": false,
+      "enviadaEm": "2026-12-04T16:30:14.559Z",
+      "id": 26
+    },
+    {
+      "usuarioId": 3,
+      "bancaId": 1,
+      "tipo": "AGENDAMENTO",
+      "mensagem": "A banca de Gabriel Vicentte dos Santos Ferreira marcada para 25/11/2026, 10:00 foi cancelada.",
+      "lida": false,
+      "enviadaEm": "2026-12-04T16:30:14.559Z",
+      "id": 27
+    },
+    {
+      "usuarioId": 4,
+      "bancaId": 1,
+      "tipo": "AGENDAMENTO",
+      "mensagem": "A banca de Gabriel Vicentte dos Santos Ferreira marcada para 25/11/2026, 10:00 foi cancelada.",
+      "lida": false,
+      "enviadaEm": "2026-12-04T16:30:14.559Z",
+      "id": 28
     }
   ]
 }

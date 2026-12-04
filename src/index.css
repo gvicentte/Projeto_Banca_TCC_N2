@@ -1887,3 +1887,26 @@ h6,
   font-size: 0.7rem;
   color: var(--text-muted);
 }
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .ata-imprimivel,
+  .ata-imprimivel * {
+    visibility: visible !important;
+  }
+
+  .ata-imprimivel {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    padding: 2rem !important;
+    background: #fff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

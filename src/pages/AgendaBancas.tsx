@@ -83,6 +83,7 @@ export default function AgendaBancas() {
   const [mensagem, setMensagem] = useState<{ tipo: 'success' | 'danger'; texto: string } | null>(null);
 
   const [detalhes, setDetalhes] = useState<LinhaAgenda | null>(null);
+  const [ataModal, setAtaModal] = useState<LinhaAgenda | null>(null);
   const [cancelando, setCancelando] = useState<LinhaAgenda | null>(null);
   const [reagendando, setReagendando] = useState<LinhaAgenda | null>(null);
   const [novaData, setNovaData] = useState('');
@@ -358,6 +359,11 @@ export default function AgendaBancas() {
             </Button>
           </>
         )}
+        {l.banca.status === 'REALIZADA' && (
+          <Button variant="outline-secondary" size="sm" onClick={() => setAtaModal(l)}>
+            Ata
+          </Button>
+        )}
         <Button variant="outline-primary" size="sm" onClick={() => setDetalhes(l)}>
           Detalhes
         </Button>
@@ -588,12 +594,92 @@ export default function AgendaBancas() {
                 </li>
               ))}
             </ul>
-            <div className="d-flex justify-content-end">
+            <div className="d-flex justify-content-end gap-2">
+              {detalhes.banca.status === 'REALIZADA' && (
+                <Button
+                  variant="outline-secondary"
+                  onClick={() => {
+                    const atual = detalhes;
+                    setDetalhes(null);
+                    setAtaModal(atual);
+                  }}
+                >
+                  Gerar Ata
+                </Button>
+              )}
               <Button variant="primary" onClick={() => setDetalhes(null)}>
                 Fechar
               </Button>
             </div>
           </>
+        )}
+      </Modal>
+
+      <Modal
+        show={ataModal !== null}
+        title="Ata de Defesa de TCC"
+        onClose={() => setAtaModal(null)}
+      >
+        {ataModal && (
+          <div className="ata-imprimivel">
+            <div className="text-center border-bottom pb-3 mb-3">
+              <div className="eyebrow">Documento Oficial · Período {periodo?.descricao ?? '2026-2'}</div>
+              <h5 className="fw-bold mb-0 mt-1">Ata de Avaliação de Banca de TCC</h5>
+            </div>
+
+            <p className="small mb-2">
+              <strong>Discente:</strong> {ataModal.alunoNome}
+            </p>
+            <p className="small mb-2">
+              <strong>Título do Trabalho:</strong> {ataModal.tcc?.titulo ?? '—'}
+            </p>
+            <p className="small mb-2">
+              <strong>Data e Horário:</strong> {formatarDataHora(ataModal.banca.dataHoraInicio)} ·{' '}
+              {ataModal.banca.duracaoMinutos} minutos
+            </p>
+            <p className="small mb-3">
+              <strong>Modalidade / Local:</strong> {ataModal.banca.modalidade} · {nomeDaSala(ataModal.sala)}
+            </p>
+
+            <div className="fw-semibold small mb-1">Banca Examinadora</div>
+            <ul className="small mb-3">
+              {ataModal.membros
+                .filter((m) => m.papel !== 'SUPLENTE')
+                .map((m) => (
+                  <li key={m.id}>
+                    {m.nome} ({m.papel})
+                  </li>
+                ))}
+            </ul>
+
+            <div className="p-3 bg-light border rounded mb-3">
+              <div className="d-flex justify-content-between align-items-center">
+                <span className="small fw-semibold">Nota Final:</span>
+                <span className="h5 fw-bold mb-0">
+                  {ataModal.banca.notaFinal !== undefined && ataModal.banca.notaFinal !== null
+                    ? ataModal.banca.notaFinal.toFixed(2).replace('.', ',')
+                    : '—'}
+                </span>
+              </div>
+              {ataModal.banca.resultado && (
+                <div className="d-flex justify-content-between align-items-center mt-2">
+                  <span className="small fw-semibold">Resultado:</span>
+                  <Badge variant={varianteResultado[ataModal.banca.resultado]}>
+                    {ataModal.banca.resultado}
+                  </Badge>
+                </div>
+              )}
+            </div>
+
+            <div className="d-flex justify-content-end gap-2 no-print">
+              <Button variant="secondary" onClick={() => setAtaModal(null)}>
+                Fechar
+              </Button>
+              <Button variant="primary" onClick={() => window.print()}>
+                Imprimir / Salvar PDF
+              </Button>
+            </div>
+          </div>
         )}
       </Modal>
     </div>

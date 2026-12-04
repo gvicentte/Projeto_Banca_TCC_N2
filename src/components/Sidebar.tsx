@@ -104,7 +104,7 @@ export default function Sidebar() {
         </div>
       </div>
 
-      <div className="sidebar-footer">BancaTCC · v1.0</div>
+      <div className="sidebar-footer">Veredito · v1.0</div>
     </aside>
   );
 }

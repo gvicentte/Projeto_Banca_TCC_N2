@@ -15,7 +15,7 @@ export default function Logo({ tamanho = 32, comNome = true, className = '' }: L
       </svg>
       {comNome && (
         <span className="logo-nome">
-          Banca<span className="logo-nome-destaque">TCC</span>
+          Ver<span className="logo-nome-destaque">edito</span>
         </span>
       )}
     </span>

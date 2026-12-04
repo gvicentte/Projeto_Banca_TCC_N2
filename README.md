@@ -1,12 +1,11 @@
-# 🎓 BancaTCC — Sistema de Agendamento de Banca de TCC
+# 🎓 Veredito — Sistema de Agendamento de Banca de TCC
 
 > **Avaliação de N2** — Disciplina de **Tecnologia de Construção de Software (6º Período)**  
 > Aplicação Web em **React + TypeScript** para gerenciamento de TCCs, envio versionado de PDF, agendamento de bancas com checagem de conflitos e registro de avaliações.
 
 ---
 
-## 👥 Integrantes
-- **Daniel Carvalho Coutinho**
+## 👥 Integrante
 - **Gabriel Vicentte dos Santos Ferreira**
 
 ---
@@ -64,6 +63,7 @@ npm run build
 - [x] **RF12** — Agenda de bancas (lista + calendário semanal estilo Teams, filtros, confirmar, reagendar e cancelar)
 - [x] **RF13** — Registrar avaliação (nota e parecer por membro)
 - [x] **RF14** — Calcular resultado final (`APROVADO`, `APROVADO_COM_RESSALVAS`, `REPROVADO`)
+- [x] **RF16** — Gerar ata imprimível da banca *(Bônus)*
 - [x] **RF17** — Notificações do usuário *(Bônus)*
 - [x] **RF18** — Painel inicial para Aluno e Professor com métricas e pontos de urgência *(Bônus)*
 
