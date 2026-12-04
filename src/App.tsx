@@ -21,7 +21,7 @@ function AppLayout() {
   const isLoginPage = location.pathname === '/login';
   const rotaInicial = user ? rotaInicialPorPerfil(user.perfil) : '/login';
 
-  if (isLoginPage) {
+  if (isLoginPage || !user) {
     return (
       <Routes>
         <Route path="/login" element={<Login />} />

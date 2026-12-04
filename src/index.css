@@ -198,9 +198,48 @@ h6,
 .sidebar-footer {
   font-size: 0.75rem;
   color: var(--ink-text-muted);
-  padding: 1rem 0.5rem 0;
+  padding: 0.85rem 0.5rem 0;
   border-top: 1px solid var(--ink-3);
   letter-spacing: 0.04em;
+}
+
+.sidebar-user {
+  background-color: var(--ink-2);
+  border: 1px solid var(--ink-3);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.sidebar-user-nome {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.sidebar-user-perfil {
+  font-size: 0.72rem;
+  color: var(--ink-text-muted);
+}
+
+.sidebar-sair-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-text-muted);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-sair-btn:hover {
+  background-color: var(--ink-3);
+  color: var(--amber);
 }
 
 .logo {
@@ -318,7 +357,6 @@ h6,
 .page-container {
   padding: 2.25rem 2.5rem 3rem;
   flex: 1;
-  max-width: 1320px;
   width: 100%;
 }
 

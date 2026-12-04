@@ -1,96 +1,120 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import Alert from '../components/Alert';
 import Button from '../components/Button';
 import Card from '../components/Card';
-import Modal from '../components/Modal';
-import Input from '../components/Input';
-import Alert from '../components/Alert';
 import Icon from '../components/Icon';
+import Input from '../components/Input';
+import Modal from '../components/Modal';
 import PageHeader from '../components/PageHeader';
-import type { TitulacaoProfessor } from '../models/Professor';
+import type { Professor, TitulacaoProfessor } from '../models/Professor';
+import { professorService } from '../services/professorService';
+import { usuarioService } from '../services/usuarioService';
 
-interface ProfessorItem {
-  id: number;
+interface ProfessorComNome extends Professor {
   nome: string;
-  siape: string;
-  titulacao: TitulacaoProfessor;
-  areaAtuacao: string;
-  externo: boolean;
-  instituicaoOrigem: string;
+  email: string;
 }
 
 export default function Professores() {
-  const [professores, setProfessores] = useState<ProfessorItem[]>([
-    {
-      id: 1,
-      nome: 'Prof. Dr. Roussian Di Ramos Alves Gaioso',
-      siape: '111222',
-      titulacao: 'DOUTOR',
-      areaAtuacao: 'Sistemas Distribuidos',
-      externo: false,
-      instituicaoOrigem: 'PUC GO',
-    },
-    {
-      id: 2,
-      nome: 'Profa. Dra. Carmen Cecilia Centeno',
-      siape: '222333',
-      titulacao: 'DOUTOR',
-      areaAtuacao: 'Linguagens Formais e Automatos',
-      externo: false,
-      instituicaoOrigem: 'PUC GO',
-    },
-    {
-      id: 3,
-      nome: 'Prof. Dr. Arlindo Rodrigues Galvao Filho',
-      siape: '333444',
-      titulacao: 'DOUTOR',
-      areaAtuacao: 'Machine Learning',
-      externo: true,
-      instituicaoOrigem: 'UFG',
-    },
-    {
-      id: 4,
-      nome: 'Profa. Me. Daniel Correa da Silva',
-      siape: '444555',
-      titulacao: 'MESTRE',
-      areaAtuacao: 'Tecnologia e Construção de Software',
-      externo: false,
-      instituicaoOrigem: 'PUC GO',
-    },
-  ]);
+  const [professores, setProfessores] = useState<ProfessorComNome[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [salvando, setSalvando] = useState(false);
 
   const [modalAberto, setModalAberto] = useState(false);
   const [nome, setNome] = useState('');
+  const [email, setEmail] = useState('');
   const [siape, setSiape] = useState('');
   const [titulacao, setTitulacao] = useState<TitulacaoProfessor>('DOUTOR');
   const [areaAtuacao, setAreaAtuacao] = useState('');
   const [externo, setExterno] = useState(false);
-  const [instituicao, setInstituicao] = useState('Universidade');
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [instituicao, setInstituicao] = useState('PUC GO');
+  const [feedback, setFeedback] = useState<{ tipo: 'success' | 'danger'; texto: string } | null>(null);
 
-  const handleSalvar = (e: React.FormEvent) => {
+  const carregar = useCallback(async () => {
+    setCarregando(true);
+    try {
+      const [listaProfs, listaUsuarios] = await Promise.all([
+        professorService.listar(),
+        usuarioService.listar(),
+      ]);
+      const mapaUsuarios = new Map(listaUsuarios.map((u) => [u.id, u]));
+      const combinados: ProfessorComNome[] = listaProfs.map((p) => {
+        const u = mapaUsuarios.get(p.usuarioId);
+        return {
+          ...p,
+          nome: u?.nome ?? `Professor #${p.id}`,
+          email: u?.email ?? '',
+        };
+      });
+      setProfessores(combinados);
+    } catch {
+      setFeedback({ tipo: 'danger', texto: 'Não foi possível carregar os professores. Verifique se a API está rodando.' });
+    } finally {
+      setCarregando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    carregar();
+  }, [carregar]);
+
+  const handleSalvar = async (e: FormEvent) => {
     e.preventDefault();
-    const novo: ProfessorItem = {
-      id: Date.now(),
-      nome,
-      siape,
-      titulacao,
-      areaAtuacao,
-      externo,
-      instituicaoOrigem: externo ? instituicao : 'Universidade',
-    };
-    setProfessores([...professores, novo]);
-    setFeedback(`Professor(a) ${nome} cadastrado com sucesso!`);
-    setModalAberto(false);
-    setNome('');
-    setSiape('');
+    setSalvando(true);
+    setFeedback(null);
+    try {
+      const usuarioCriado = await usuarioService.criar({
+        nome,
+        email: email || `${nome.toLowerCase().replace(/\s+/g, '.')}@univ.edu.br`,
+        senha: '123',
+        perfil: 'PROFESSOR',
+        ativo: true,
+        criadoEm: new Date().toISOString(),
+      });
+
+      const profCriado = await professorService.criar({
+        usuarioId: usuarioCriado.id,
+        siape,
+        titulacao,
+        areaAtuacao,
+        externo,
+        instituicaoOrigem: externo ? instituicao : 'PUC GO',
+      });
+
+      setProfessores((prev) => [
+        ...prev,
+        { ...profCriado, nome: usuarioCriado.nome, email: usuarioCriado.email },
+      ]);
+      setFeedback({ tipo: 'success', texto: `Professor(a) ${nome} cadastrado com sucesso!` });
+      setModalAberto(false);
+      setNome('');
+      setEmail('');
+      setSiape('');
+      setAreaAtuacao('');
+    } catch {
+      setFeedback({ tipo: 'danger', texto: 'Erro ao cadastrar professor.' });
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  const handleExcluir = async (id: number) => {
+    setFeedback(null);
+    try {
+      await professorService.excluir(id);
+      setProfessores((prev) => prev.filter((p) => p.id !== id));
+      setFeedback({ tipo: 'success', texto: 'Professor removido com sucesso.' });
+    } catch {
+      setFeedback({ tipo: 'danger', texto: 'Erro ao remover professor.' });
+    }
   };
 
   return (
     <div>
       <PageHeader
-        eyebrow="Coordenação · Cadastros"
-        title="Professores"
-        subtitle="Orientadores e membros de banca, incluindo avaliadores externos."
+        eyebrow="Coordenação"
+        title="Gestão de docentes e avaliadores"
+        subtitle="Controle do corpo docente, orientadores e membros externos de bancas."
         actions={
           <Button variant="primary" onClick={() => setModalAberto(true)}>
             <Icon name="plus-lg" className="me-1" />
@@ -100,63 +124,97 @@ export default function Professores() {
       />
 
       {feedback && (
-        <Alert variant="success" onClose={() => setFeedback(null)}>
-          {feedback}
+        <Alert variant={feedback.tipo} onClose={() => setFeedback(null)}>
+          {feedback.texto}
         </Alert>
       )}
 
-      <Card title="Corpo Docente e Membros de Banca">
-        <div className="table-responsive">
-          <table className="table table-hover align-middle mb-0">
-            <thead className="table-light">
-              <tr className="small text-secondary">
-                <th>Nome</th>
-                <th>SIAPE</th>
-                <th>Titulação</th>
-                <th>Área de Atuação</th>
-                <th>Vínculo</th>
-                <th>Instituição</th>
-              </tr>
-            </thead>
-            <tbody>
-              {professores.map((prof) => (
-                <tr key={prof.id} className="small">
-                  <td className="fw-semibold text-dark">{prof.nome}</td>
-                  <td>{prof.siape}</td>
-                  <td>
-                    <span className="badge bg-light text-dark border">{prof.titulacao}</span>
-                  </td>
-                  <td>{prof.areaAtuacao}</td>
-                  <td>
-                    {prof.externo ? (
-                      <span className="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
-                        Externo
-                      </span>
-                    ) : (
-                      <span className="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">
-                        Interno
-                      </span>
-                    )}
-                  </td>
-                  <td className="text-secondary">{prof.instituicaoOrigem}</td>
+      <Card title="Corpo docente e membros de banca">
+        {carregando ? (
+          <div className="d-flex justify-content-center py-4">
+            <div className="spinner-border text-primary" role="status">
+              <span className="visually-hidden">Carregando...</span>
+            </div>
+          </div>
+        ) : (
+          <div className="table-responsive">
+            <table className="table table-hover align-middle mb-0">
+              <thead>
+                <tr className="small text-secondary">
+                  <th>Nome</th>
+                  <th>SIAPE</th>
+                  <th>Titulação</th>
+                  <th>Área de atuação</th>
+                  <th>Vínculo</th>
+                  <th>Instituição</th>
+                  <th className="text-end">Ações</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {professores.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="text-center text-muted py-3">
+                      Nenhum professor cadastrado.
+                    </td>
+                  </tr>
+                ) : (
+                  professores.map((prof) => (
+                    <tr key={prof.id} className="small">
+                      <td className="fw-semibold">{prof.nome}</td>
+                      <td>{prof.siape}</td>
+                      <td>
+                        <span className="badge bg-light text-dark border">{prof.titulacao}</span>
+                      </td>
+                      <td>{prof.areaAtuacao}</td>
+                      <td>
+                        {prof.externo ? (
+                          <span className="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                            Externo
+                          </span>
+                        ) : (
+                          <span className="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">
+                            Interno
+                          </span>
+                        )}
+                      </td>
+                      <td className="text-secondary">{prof.instituicaoOrigem}</td>
+                      <td className="text-end">
+                        <Button
+                          variant="outline-danger"
+                          size="sm"
+                          onClick={() => handleExcluir(prof.id)}
+                        >
+                          Excluir
+                        </Button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Card>
 
-      <Modal show={modalAberto} title="Cadastrar Professor / Membro" onClose={() => setModalAberto(false)}>
+      <Modal show={modalAberto} title="Cadastrar professor / membro" onClose={() => setModalAberto(false)}>
         <form onSubmit={handleSalvar}>
           <Input
-            label="Nome Completo"
+            label="Nome completo"
             placeholder="ex: Prof. Dr. João Santos"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
             required
           />
           <Input
-            label="SIAPE ou Identificação"
+            label="E-mail institucional"
+            type="email"
+            placeholder="ex: joao.santos@univ.edu.br"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <Input
+            label="SIAPE ou identificação"
             placeholder="ex: 123456"
             value={siape}
             onChange={(e) => setSiape(e.target.value)}
@@ -175,7 +233,7 @@ export default function Professores() {
             </select>
           </div>
           <Input
-            label="Área de Atuação"
+            label="Área de atuação"
             placeholder="ex: Redes de Computadores"
             value={areaAtuacao}
             onChange={(e) => setAreaAtuacao(e.target.value)}
@@ -195,7 +253,7 @@ export default function Professores() {
           </div>
           {externo && (
             <Input
-              label="Instituição de Origem"
+              label="Instituição de origem"
               placeholder="ex: UFG, USP, Instituto X"
               value={instituicao}
               onChange={(e) => setInstituicao(e.target.value)}
@@ -206,8 +264,8 @@ export default function Professores() {
             <Button variant="secondary" onClick={() => setModalAberto(false)}>
               Cancelar
             </Button>
-            <Button type="submit" variant="primary">
-              Salvar
+            <Button type="submit" variant="primary" disabled={salvando}>
+              {salvando ? 'Salvando...' : 'Salvar'}
             </Button>
           </div>
         </form>

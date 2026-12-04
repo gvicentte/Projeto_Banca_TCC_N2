@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { rotaInicialPorPerfil, useAuth } from '../context/AuthContext';
 import type { PerfilUsuario } from '../models/Usuario';
 import Icon, { type IconName } from './Icon';
@@ -37,10 +37,26 @@ const rotuloPerfil: Record<PerfilUsuario, string> = {
   COORDENADOR: 'Coordenação',
 };
 
+const rotuloCargo: Record<PerfilUsuario, string> = {
+  ALUNO: 'Aluno',
+  PROFESSOR: 'Professor',
+  COORDENADOR: 'Coordenação',
+};
+
 export default function Sidebar() {
   const location = useLocation();
-  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const perfil = user?.perfil ?? 'ALUNO';
+
+  const inicial = user?.nome
+    ? user.nome.replace(/^Prof[a]?\.\s*(Dr[a]?\.|Ma\.|Me\.)?\s*/, '').charAt(0).toUpperCase()
+    : 'U';
+
+  const handleSair = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
 
   return (
     <aside className="sidebar">
@@ -68,6 +84,25 @@ export default function Sidebar() {
           })}
         </ul>
       </nav>
+
+      <div className="sidebar-user">
+        <div className="d-flex align-items-center gap-2" style={{ minWidth: 0 }}>
+          <span className="user-avatar flex-shrink-0">{inicial}</span>
+          <div className="flex-grow-1" style={{ minWidth: 0 }}>
+            <div className="sidebar-user-nome text-truncate">{user?.nome ?? 'Usuário'}</div>
+            <div className="sidebar-user-perfil">{rotuloCargo[perfil]}</div>
+          </div>
+          <button
+            type="button"
+            onClick={handleSair}
+            className="sidebar-sair-btn"
+            title="Sair"
+            aria-label="Sair"
+          >
+            <Icon name="box-arrow-right" />
+          </button>
+        </div>
+      </div>
 
       <div className="sidebar-footer">BancaTCC · v1.0</div>
     </aside>

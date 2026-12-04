@@ -1,67 +1,90 @@
-# Projeto Banca de TCC - Avaliação de N2
-## Autores
-- Daniel Carvalho Coutinho
-- Gabriel Vicentte dos Santos Ferreira
-## Objetivo
-- Realizar o desenvolvimento de uma aplicação web utilizando: *React* com *TypeScript* para fazer o agendamento de bancas de TCC, esse trabalho propõe a prática de alguns temas como:
-    - Componentização e reaproveitamento de interfaces
-    - Tipagem estática com ***TypeScript*** (interfaces, tipos de união e genéricos)
-    - Organização de um projeto em camadas (*components*, *models*, *pages*, *services*)
-    - Consumo em API REST simulada com o ***JSON SERVER*** 
-    - Construção de interfaces responsivas com ***Bootstrap 5***
+# 🎓 BancaTCC — Sistema de Agendamento de Banca de TCC
 
-## Como Executar o Projeto
+> **Avaliação de N2** — Disciplina de **Tecnologia de Construção de Software (6º Período)**  
+> Aplicação Web em **React + TypeScript** para gerenciamento de TCCs, envio versionado de PDF, agendamento de bancas com checagem de conflitos e registro de avaliações.
 
-### 1. Clonar ou Acessar o Repositório
-```bash
-cd "Projeto_Banca_TCC_N2"
-```
+---
 
-### 2. Instalar as Dependências
+## 👥 Integrantes
+- **Daniel Carvalho Coutinho**
+- **Gabriel Vicentte dos Santos Ferreira**
+
+---
+
+## 🚦 Como Executar o Projeto
+
+### 1. Instalar as dependências
 ```bash
 npm install
 ```
 
-### 3. Iniciar o Backend Simulado (JSON Server)
-Em um terminal dedicado, execute:
+### 2. Iniciar a API simulada (JSON Server na porta 3001)
+Em um terminal:
 ```bash
-npm run server
-# ou diretamente via npx:
-npx json-server --watch db.json --port 3001
+npm run api
 ```
-> O servidor REST estará disponível em: `http://localhost:3001`
 
-### 4. Iniciar a Aplicação React
-Em outro terminal, execute:
+### 3. Iniciar a aplicação React (Vite)
+Em outro terminal:
 ```bash
 npm run dev
 ```
-> Acesse a aplicação no seu navegador pelo endereço indicado no terminal (normalmente `http://localhost:5173` ou `http://localhost:3000`).
+
+### 4. Verificar compilação TypeScript e build
+```bash
+npm run build
+```
 
 ---
 
-## Endpoints da API Simulada
+## 🔐 Usuários e Senhas de Teste
 
-| Método | Endpoint | Descrição |
-| :--- | :--- | :--- |
-| `GET` | `/bancas` | Retorna a lista de todas as bancas cadastradas |
-| `GET` | `/bancas/:id` | Retorna os detalhes de uma banca específica |
-| `POST` | `/bancas` | Cadastra uma nova banca de TCC |
-| `PUT` / `PATCH` | `/bancas/:id` | Atualiza os dados de uma banca existente |
-| `DELETE` | `/bancas/:id` | Remove uma banca do sistema |
-
----
-
-## Scripts Disponíveis
-
-- `npm run dev`: Inicia o servidor de desenvolvimento React.
-- `npm run server`: Inicia a API REST simulada com `json-server`.
-- `npm run build`: Compila a aplicação para produção com TypeScript e Vite.
-- `npm run preview`: Pré-visualiza localmente a versão gerada para produção.
+| Perfil | Nome | E-mail | Senha |
+| :--- | :--- | :--- | :--- |
+| **Aluno** | Gabriel Vicentte dos Santos Ferreira | `gabrielvicentte@univ.edu.br` | `123` |
+| **Professor** | Prof. Dr. Roussian Di Ramos Alves Gaioso | `roussian@univ.edu.br` | `123` |
+| **Professor** | Profa. Dra. Carmen Cecilia Centeno | `Carmen.Cecilia@univ.edu.br` | `123` |
+| **Coordenador** | Profa. Helena Costa | `helena@univ.edu.br` | `123` |
 
 ---
 
-## Critérios e Boas Práticas Adotadas
-- **TypeScript First**: Ausência de uso de `any` desnecessário, aproveitando ao máximo a inferência e verificação de tipos.
-- **Clean Code & Modularidade**: Funções enxutas, separação nítida de lógica de negócio e renderização de componentes.
-- **Acessibilidade e Usabilidade**: Foco em contrastes adequados, botões intuitivos e feedback rápido em cada ação do usuário.
+## ✅ Requisitos Implementados (RF01–RF18)
+
+- [x] **RF01** — Login com validação em `/usuarios` e redirecionamento por perfil (`ALUNO`, `PROFESSOR`, `COORDENADOR`)
+- [x] **RF02** — Manter salas (CRUD completo persistido no JSON Server)
+- [x] **RF03** — Manter períodos letivos (CRUD completo persistido no JSON Server)
+- [x] **RF04** — Manter professores (CRUD completo persistido no JSON Server)
+- [x] **RF05** — Cadastrar TCC (título, resumo, palavras-chave, orientador e coorientador)
+- [x] **RF06** — Enviar PDF (registro de metadados e versão em `/arquivos`)
+- [x] **RF07** — Validar arquivo (somente `.pdf` até 20 MB)
+- [x] **RF08** — Histórico de versões do TCC com status
+- [x] **RF09** — Aprovar ou rejeitar PDF pelo orientador (muda TCC para `APTO_BANCA`)
+- [x] **RF10** — Solicitar banca (membros, data/hora, modalidade e sala/link)
+- [x] **RF11** — Verificar conflito de sala em horários sobrepostos
+- [x] **RF12** — Agenda de bancas (lista + calendário semanal estilo Teams, filtros, confirmar, reagendar e cancelar)
+- [x] **RF13** — Registrar avaliação (nota e parecer por membro)
+- [x] **RF14** — Calcular resultado final (`APROVADO`, `APROVADO_COM_RESSALVAS`, `REPROVADO`)
+- [x] **RF17** — Notificações do usuário *(Bônus)*
+- [x] **RF18** — Painel inicial para Aluno e Professor com métricas e pontos de urgência *(Bônus)*
+
+---
+
+## 📁 Estrutura de Pastas
+
+```text
+Projeto_Banca_TCC_N2/
+├── db.json                 # Base de dados simulada (JSON Server)
+├── package.json            # Dependências e scripts (dev, api, build)
+├── tsconfig.json           # TypeScript com "strict": true
+├── README.md
+└── src/
+    ├── components/         # Componentes reutilizáveis (Button, Input, Select, Table, Modal, CalendarioBanca, etc.)
+    ├── context/            # AuthContext para sessão do usuário
+    ├── models/             # Interfaces e tipos do MER + regras puras
+    ├── pages/              # Telas da aplicação por rota
+    ├── services/           # Comunicação tipada com o JSON Server
+    ├── utils/              # Formatadores e mapeamentos de status
+    ├── App.tsx
+    ├── main.tsx
+    └── index.css
+```

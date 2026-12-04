@@ -13,16 +13,8 @@ export function rotaInicialPorPerfil(perfil?: PerfilUsuario | null): string {
   return '/painel-aluno';
 }
 
-const defaultUser: Usuario = {
-  id: 1,
-  nome: 'Gabriel Vicentte dos Santos Ferreira',
-  email: 'gabrielvicentte@univ.edu.br',
-  perfil: 'ALUNO',
-  ativo: true,
-};
-
 const AuthContext = createContext<AuthContextType>({
-  user: defaultUser,
+  user: null,
   login: async () => null,
   logout: () => {},
 });
@@ -34,10 +26,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         return JSON.parse(saved);
       } catch {
-        return defaultUser;
+        return null;
       }
     }
-    return defaultUser;
+    return null;
   });
 
   useEffect(() => {
