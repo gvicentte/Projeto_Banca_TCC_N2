@@ -12,6 +12,8 @@ import AvaliacaoBanca from './pages/AvaliacaoBanca';
 import Salas from './pages/Salas';
 import Periodos from './pages/Periodos';
 import Professores from './pages/Professores';
+import Alunos from './pages/Alunos';
+import Cursos from './pages/Cursos';
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
 
@@ -49,6 +51,8 @@ function AppLayout() {
             <Route path="/salas" element={<Salas />} />
             <Route path="/periodos" element={<Periodos />} />
             <Route path="/professores" element={<Professores />} />
+            <Route path="/alunos" element={<Alunos />} />
+            <Route path="/cursos" element={<Cursos />} />
             <Route path="*" element={<Navigate to={rotaInicial} replace />} />
           </Routes>
         </div>

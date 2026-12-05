@@ -28,6 +28,8 @@ const menus: Record<PerfilUsuario, ItemMenu[]> = {
     { rota: '/salas', rotulo: 'Salas', icone: 'door-open' },
     { rota: '/periodos', rotulo: 'Períodos letivos', icone: 'calendar-range' },
     { rota: '/professores', rotulo: 'Professores', icone: 'person-badge' },
+    { rota: '/alunos', rotulo: 'Alunos', icone: 'people' },
+    { rota: '/cursos', rotulo: 'Cursos', icone: 'journal-text' },
   ],
 };
 

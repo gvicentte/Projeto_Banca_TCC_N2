@@ -16,6 +16,7 @@ export default function Periodos() {
   const [salvando, setSalvando] = useState(false);
 
   const [modalAberto, setModalAberto] = useState(false);
+  const [editandoId, setEditandoId] = useState<number | null>(null);
   const [descricao, setDescricao] = useState('');
   const [inicioAgendamento, setInicioAgendamento] = useState('');
   const [fimAgendamento, setFimAgendamento] = useState('');
@@ -39,22 +40,48 @@ export default function Periodos() {
     carregar();
   }, [carregar]);
 
+  const abrirNovo = () => {
+    setEditandoId(null);
+    setDescricao('');
+    setInicioAgendamento('');
+    setFimAgendamento('');
+    setPrazoPreBanca('');
+    setPrazoFinal('');
+    setModalAberto(true);
+  };
+
+  const abrirEdicao = (p: PeriodoLetivo) => {
+    setEditandoId(p.id);
+    setDescricao(p.descricao);
+    setInicioAgendamento(p.inicioAgendamento);
+    setFimAgendamento(p.fimAgendamento);
+    setPrazoPreBanca(p.prazoEnvioPreBanca);
+    setPrazoFinal(p.prazoEnvioVersaoFinal);
+    setModalAberto(true);
+  };
+
   const handleSalvar = async (e: FormEvent) => {
     e.preventDefault();
     setSalvando(true);
     setFeedback(null);
     try {
-      const criado = await periodoService.criar({
+      const dados = {
         descricao,
         inicioAgendamento,
         fimAgendamento,
         prazoEnvioPreBanca: prazoPreBanca,
         prazoEnvioVersaoFinal: prazoFinal,
-      });
-      setPeriodos((prev) => [criado, ...prev]);
-      setFeedback({ tipo: 'success', texto: `Período ${descricao} criado com sucesso!` });
+      };
+      if (editandoId !== null) {
+        const atualizado = await periodoService.atualizar(editandoId, dados);
+        setPeriodos((prev) => prev.map((p) => (p.id === editandoId ? atualizado : p)));
+        setFeedback({ tipo: 'success', texto: `Período ${descricao} atualizado com sucesso!` });
+      } else {
+        const criado = await periodoService.criar(dados);
+        setPeriodos((prev) => [criado, ...prev]);
+        setFeedback({ tipo: 'success', texto: `Período ${descricao} criado com sucesso!` });
+      }
       setModalAberto(false);
-      setDescricao('');
     } catch {
       setFeedback({ tipo: 'danger', texto: 'Erro ao salvar período letivo.' });
     } finally {
@@ -80,7 +107,7 @@ export default function Periodos() {
         title="Gestão de períodos letivos"
         subtitle="Controle de calendários, prazos de envio de PDF e janelas de agendamento."
         actions={
-          <Button variant="primary" onClick={() => setModalAberto(true)}>
+          <Button variant="primary" onClick={abrirNovo}>
             <Icon name="plus-lg" className="me-1" />
             Novo período
           </Button>
@@ -129,13 +156,14 @@ export default function Periodos() {
                       </td>
                       <td>{formatarData(p.prazoEnvioVersaoFinal)}</td>
                       <td className="text-end">
-                        <Button
-                          variant="outline-danger"
-                          size="sm"
-                          onClick={() => handleExcluir(p.id)}
-                        >
-                          Excluir
-                        </Button>
+                        <div className="d-inline-flex gap-1">
+                          <Button variant="outline-secondary" size="sm" onClick={() => abrirEdicao(p)}>
+                            Editar
+                          </Button>
+                          <Button variant="outline-danger" size="sm" onClick={() => handleExcluir(p.id)}>
+                            Excluir
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -146,7 +174,11 @@ export default function Periodos() {
         )}
       </Card>
 
-      <Modal show={modalAberto} title="Novo período letivo" onClose={() => setModalAberto(false)}>
+      <Modal
+        show={modalAberto}
+        title={editandoId !== null ? 'Editar período letivo' : 'Novo período letivo'}
+        onClose={() => setModalAberto(false)}
+      >
         <form onSubmit={handleSalvar}>
           <Input
             label="Descrição do período"
@@ -194,7 +226,7 @@ export default function Periodos() {
               Cancelar
             </Button>
             <Button type="submit" variant="primary" disabled={salvando}>
-              {salvando ? 'Salvando...' : 'Salvar período'}
+              {salvando ? 'Salvando...' : editandoId !== null ? 'Salvar alterações' : 'Salvar período'}
             </Button>
           </div>
         </form>

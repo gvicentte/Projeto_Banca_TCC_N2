@@ -21,6 +21,7 @@ export default function Professores() {
   const [salvando, setSalvando] = useState(false);
 
   const [modalAberto, setModalAberto] = useState(false);
+  const [editando, setEditando] = useState<ProfessorComNome | null>(null);
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [siape, setSiape] = useState('');
@@ -58,41 +59,76 @@ export default function Professores() {
     carregar();
   }, [carregar]);
 
+  const abrirNovo = () => {
+    setEditando(null);
+    setNome('');
+    setEmail('');
+    setSiape('');
+    setTitulacao('DOUTOR');
+    setAreaAtuacao('');
+    setExterno(false);
+    setInstituicao('PUC GO');
+    setModalAberto(true);
+  };
+
+  const abrirEdicao = (prof: ProfessorComNome) => {
+    setEditando(prof);
+    setNome(prof.nome);
+    setEmail(prof.email);
+    setSiape(prof.siape);
+    setTitulacao(prof.titulacao);
+    setAreaAtuacao(prof.areaAtuacao);
+    setExterno(prof.externo);
+    setInstituicao(prof.instituicaoOrigem);
+    setModalAberto(true);
+  };
+
   const handleSalvar = async (e: FormEvent) => {
     e.preventDefault();
     setSalvando(true);
     setFeedback(null);
     try {
-      const usuarioCriado = await usuarioService.criar({
-        nome,
-        email: email || `${nome.toLowerCase().replace(/\s+/g, '.')}@univ.edu.br`,
-        senha: '123',
-        perfil: 'PROFESSOR',
-        ativo: true,
-        criadoEm: new Date().toISOString(),
-      });
+      if (editando) {
+        await usuarioService.atualizar(editando.usuarioId, { nome, email });
+        const profAtualizado = await professorService.atualizar(editando.id, {
+          siape,
+          titulacao,
+          areaAtuacao,
+          externo,
+          instituicaoOrigem: externo ? instituicao : 'PUC GO',
+        });
+        setProfessores((prev) =>
+          prev.map((p) => (p.id === editando.id ? { ...profAtualizado, nome, email } : p))
+        );
+        setFeedback({ tipo: 'success', texto: `Professor(a) ${nome} atualizado com sucesso!` });
+      } else {
+        const usuarioCriado = await usuarioService.criar({
+          nome,
+          email: email || `${nome.toLowerCase().replace(/\s+/g, '.')}@univ.edu.br`,
+          senha: '123',
+          perfil: 'PROFESSOR',
+          ativo: true,
+          criadoEm: new Date().toISOString(),
+        });
 
-      const profCriado = await professorService.criar({
-        usuarioId: usuarioCriado.id,
-        siape,
-        titulacao,
-        areaAtuacao,
-        externo,
-        instituicaoOrigem: externo ? instituicao : 'PUC GO',
-      });
+        const profCriado = await professorService.criar({
+          usuarioId: usuarioCriado.id,
+          siape,
+          titulacao,
+          areaAtuacao,
+          externo,
+          instituicaoOrigem: externo ? instituicao : 'PUC GO',
+        });
 
-      setProfessores((prev) => [
-        ...prev,
-        { ...profCriado, nome: usuarioCriado.nome, email: usuarioCriado.email },
-      ]);
-      setFeedback({ tipo: 'success', texto: `Professor(a) ${nome} cadastrado com sucesso!` });
+        setProfessores((prev) => [
+          ...prev,
+          { ...profCriado, nome: usuarioCriado.nome, email: usuarioCriado.email },
+        ]);
+        setFeedback({ tipo: 'success', texto: `Professor(a) ${nome} cadastrado com sucesso!` });
+      }
       setModalAberto(false);
-      setNome('');
-      setEmail('');
-      setSiape('');
-      setAreaAtuacao('');
     } catch {
-      setFeedback({ tipo: 'danger', texto: 'Erro ao cadastrar professor.' });
+      setFeedback({ tipo: 'danger', texto: 'Erro ao salvar professor.' });
     } finally {
       setSalvando(false);
     }
@@ -116,7 +152,7 @@ export default function Professores() {
         title="Gestão de docentes e avaliadores"
         subtitle="Controle do corpo docente, orientadores e membros externos de bancas."
         actions={
-          <Button variant="primary" onClick={() => setModalAberto(true)}>
+          <Button variant="primary" onClick={abrirNovo}>
             <Icon name="plus-lg" className="me-1" />
             Novo professor
           </Button>
@@ -179,13 +215,14 @@ export default function Professores() {
                       </td>
                       <td className="text-secondary">{prof.instituicaoOrigem}</td>
                       <td className="text-end">
-                        <Button
-                          variant="outline-danger"
-                          size="sm"
-                          onClick={() => handleExcluir(prof.id)}
-                        >
-                          Excluir
-                        </Button>
+                        <div className="d-inline-flex gap-1">
+                          <Button variant="outline-secondary" size="sm" onClick={() => abrirEdicao(prof)}>
+                            Editar
+                          </Button>
+                          <Button variant="outline-danger" size="sm" onClick={() => handleExcluir(prof.id)}>
+                            Excluir
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -196,7 +233,11 @@ export default function Professores() {
         )}
       </Card>
 
-      <Modal show={modalAberto} title="Cadastrar professor / membro" onClose={() => setModalAberto(false)}>
+      <Modal
+        show={modalAberto}
+        title={editando ? 'Editar professor / membro' : 'Cadastrar professor / membro'}
+        onClose={() => setModalAberto(false)}
+      >
         <form onSubmit={handleSalvar}>
           <Input
             label="Nome completo"
@@ -265,7 +306,7 @@ export default function Professores() {
               Cancelar
             </Button>
             <Button type="submit" variant="primary" disabled={salvando}>
-              {salvando ? 'Salvando...' : 'Salvar'}
+              {salvando ? 'Salvando...' : editando ? 'Salvar alterações' : 'Salvar'}
             </Button>
           </div>
         </form>

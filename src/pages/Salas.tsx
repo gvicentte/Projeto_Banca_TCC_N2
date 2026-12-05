@@ -15,6 +15,7 @@ export default function Salas() {
   const [salvando, setSalvando] = useState(false);
 
   const [modalAberto, setModalAberto] = useState(false);
+  const [editandoId, setEditandoId] = useState<number | null>(null);
   const [nome, setNome] = useState('');
   const [bloco, setBloco] = useState('Bloco C');
   const [capacidade, setCapacidade] = useState(30);
@@ -37,23 +38,47 @@ export default function Salas() {
     carregar();
   }, [carregar]);
 
+  const abrirNova = () => {
+    setEditandoId(null);
+    setNome('');
+    setBloco('Bloco C');
+    setCapacidade(30);
+    setPossuiProjetor(true);
+    setModalAberto(true);
+  };
+
+  const abrirEdicao = (sala: Sala) => {
+    setEditandoId(sala.id);
+    setNome(sala.nome);
+    setBloco(sala.bloco);
+    setCapacidade(sala.capacidade);
+    setPossuiProjetor(sala.possuiProjetor);
+    setModalAberto(true);
+  };
+
   const handleSalvar = async (e: FormEvent) => {
     e.preventDefault();
     setSalvando(true);
     setFeedback(null);
     try {
-      const criada = await salaService.criar({
+      const dados = {
         nome,
         bloco,
         capacidade: Number(capacidade),
         possuiProjetor,
-      });
-      setSalas((prev) => [...prev, criada]);
-      setFeedback({ tipo: 'success', texto: `Sala "${nome}" cadastrada com sucesso!` });
+      };
+      if (editandoId !== null) {
+        const atualizada = await salaService.atualizar(editandoId, dados);
+        setSalas((prev) => prev.map((s) => (s.id === editandoId ? atualizada : s)));
+        setFeedback({ tipo: 'success', texto: `Sala "${nome}" atualizada com sucesso!` });
+      } else {
+        const criada = await salaService.criar(dados);
+        setSalas((prev) => [...prev, criada]);
+        setFeedback({ tipo: 'success', texto: `Sala "${nome}" cadastrada com sucesso!` });
+      }
       setModalAberto(false);
-      setNome('');
     } catch {
-      setFeedback({ tipo: 'danger', texto: 'Erro ao cadastrar sala.' });
+      setFeedback({ tipo: 'danger', texto: 'Erro ao salvar sala.' });
     } finally {
       setSalvando(false);
     }
@@ -77,7 +102,7 @@ export default function Salas() {
         title="Gestão de salas"
         subtitle="Controle de capacidade e recursos para defesas presenciais."
         actions={
-          <Button variant="primary" onClick={() => setModalAberto(true)}>
+          <Button variant="primary" onClick={abrirNova}>
             <Icon name="plus-lg" className="me-1" />
             Nova sala
           </Button>
@@ -132,13 +157,14 @@ export default function Salas() {
                         )}
                       </td>
                       <td className="text-end">
-                        <Button
-                          variant="outline-danger"
-                          size="sm"
-                          onClick={() => handleExcluir(sala.id)}
-                        >
-                          Excluir
-                        </Button>
+                        <div className="d-inline-flex gap-1">
+                          <Button variant="outline-secondary" size="sm" onClick={() => abrirEdicao(sala)}>
+                            Editar
+                          </Button>
+                          <Button variant="outline-danger" size="sm" onClick={() => handleExcluir(sala.id)}>
+                            Excluir
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -149,7 +175,11 @@ export default function Salas() {
         )}
       </Card>
 
-      <Modal show={modalAberto} title="Cadastrar nova sala" onClose={() => setModalAberto(false)}>
+      <Modal
+        show={modalAberto}
+        title={editandoId !== null ? 'Editar sala' : 'Cadastrar nova sala'}
+        onClose={() => setModalAberto(false)}
+      >
         <form onSubmit={handleSalvar}>
           <Input
             label="Nome da sala"
@@ -190,7 +220,7 @@ export default function Salas() {
               Cancelar
             </Button>
             <Button type="submit" variant="primary" disabled={salvando}>
-              {salvando ? 'Salvando...' : 'Cadastrar'}
+              {salvando ? 'Salvando...' : editandoId !== null ? 'Salvar alterações' : 'Cadastrar'}
             </Button>
           </div>
         </form>
