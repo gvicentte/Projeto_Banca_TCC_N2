@@ -47,8 +47,8 @@
     },
     {
       "id": 6,
-      "nome": "Profa. Ma. Ana Reis",
-      "email": "ana.reis@univ.edu.br",
+      "nome": "Profa. Me. Anibal Jukemura",
+      "email": "anibal.jukemura@univ.edu.br",
       "senha": "123",
       "perfil": "PROFESSOR",
       "ativo": true,
@@ -107,6 +107,15 @@
       "perfil": "ALUNO",
       "ativo": true,
       "criadoEm": "2026-02-10T09:00:00"
+    },
+    {
+      "nome": "Renato Gabriel",
+      "email": "renatinho@univ.edu.br",
+      "senha": "123",
+      "perfil": "ALUNO",
+      "ativo": true,
+      "criadoEm": "2026-12-05T11:40:23.003Z",
+      "id": 13
     }
   ],
   "cursos": [
@@ -165,6 +174,12 @@
       "usuarioId": 12,
       "cursoId": 2,
       "matricula": "2021007"
+    },
+    {
+      "usuarioId": 13,
+      "cursoId": 1,
+      "matricula": "2024100",
+      "id": 8
     }
   ],
   "professores": [
@@ -173,36 +188,36 @@
       "usuarioId": 2,
       "siape": "111222",
       "titulacao": "DOUTOR",
-      "areaAtuacao": "Engenharia de Software",
+      "areaAtuacao": "Sistemas Operacionais",
       "externo": false,
-      "instituicaoOrigem": ""
+      "instituicaoOrigem": "PUC GO"
     },
     {
       "id": 2,
       "usuarioId": 3,
       "siape": "222333",
       "titulacao": "DOUTOR",
-      "areaAtuacao": "Inteligência Artificial",
+      "areaAtuacao": "Linguagens Formais e Automatos",
       "externo": false,
-      "instituicaoOrigem": ""
+      "instituicaoOrigem": "PUC GO"
     },
     {
       "id": 3,
       "usuarioId": 4,
       "siape": "333444",
       "titulacao": "DOUTOR",
-      "areaAtuacao": "Sistemas Distribuídos",
-      "externo": true,
-      "instituicaoOrigem": "UFG"
+      "areaAtuacao": "Tecnologia e Construção de Software I",
+      "externo": false,
+      "instituicaoOrigem": "PUC GO"
     },
     {
       "id": 4,
       "usuarioId": 6,
       "siape": "444555",
       "titulacao": "MESTRE",
-      "areaAtuacao": "Ciência de Dados",
+      "areaAtuacao": "Projeto e Analise de Algoritmo",
       "externo": false,
-      "instituicaoOrigem": ""
+      "instituicaoOrigem": "PUC GO"
     }
   ],
   "periodos": [
