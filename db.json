@@ -280,12 +280,12 @@
       "id": 6,
       "alunoId": 6,
       "orientadorId": 1,
-      "coorientadorId": null,
+      "coorientadorId": 3,
       "periodoId": 1,
       "titulo": "Chatbot para atendimento acadêmico com LLMs",
       "resumo": "Assistente virtual que responde dúvidas frequentes de alunos sobre regulamentos e calendário acadêmico.",
       "palavrasChave": "chatbot, llm, atendimento",
-      "status": "EM_ANDAMENTO",
+      "status": "APTO_BANCA",
       "criadoEm": "2026-08-25T10:00:00"
     },
     {
@@ -404,8 +404,8 @@
       "tamanhoBytes": 2450000,
       "hashSha256": "f6a7b8c9",
       "enviadoEm": "2026-11-19T20:15:00",
-      "status": "PENDENTE",
-      "observacao": "Primeira versão completa para a pré-banca."
+      "status": "APROVADO_ORIENTADOR",
+      "observacao": "Versão aprovada pelo orientador."
     },
     {
       "tccId": 7,
@@ -763,6 +763,14 @@
       "parecer": "Metodologia adequada e resultados bem discutidos.",
       "exigirCorrecoes": false,
       "registradaEm": "2026-11-21T17:10:00"
+    },
+    {
+      "membroBancaId": 5,
+      "nota": 9.5,
+      "parecer": "Gostei da atitude e da implementação",
+      "exigirCorrecoes": false,
+      "registradaEm": "2026-12-05T03:22:19.402Z",
+      "id": 4
     }
   ],
   "atas": [
@@ -1026,6 +1034,15 @@
       "lida": false,
       "enviadaEm": "2026-12-04T16:30:14.559Z",
       "id": 28
+    },
+    {
+      "usuarioId": 11,
+      "bancaId": null,
+      "tipo": "ENVIO_ARQUIVO",
+      "mensagem": "Seu orientador aprovou o PDF PRE_BANCA (v1).",
+      "lida": false,
+      "enviadaEm": "2026-12-05T03:21:10.204Z",
+      "id": 29
     }
   ]
 }
