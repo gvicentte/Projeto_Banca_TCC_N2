@@ -652,7 +652,7 @@ export default function AgendaBancas() {
                 ))}
             </ul>
 
-            <div className="p-3 bg-light border rounded mb-3">
+            <div className="p-3 bg-light border rounded mb-4">
               <div className="d-flex justify-content-between align-items-center">
                 <span className="small fw-semibold">Nota Final:</span>
                 <span className="h5 fw-bold mb-0">
@@ -669,6 +669,23 @@ export default function AgendaBancas() {
                   </Badge>
                 </div>
               )}
+            </div>
+
+            <div className="row g-4 pt-3 mt-2 text-center small">
+              <div className="col-6">
+                <div className="border-top border-dark pt-2">
+                  <div className="fw-semibold">Coordenação do Curso</div>
+                  <div className="text-muted">Assinatura do(a) Coordenador(a)</div>
+                </div>
+              </div>
+              <div className="col-6">
+                <div className="border-top border-dark pt-2">
+                  <div className="fw-semibold">
+                    {ataModal.membros.find((m) => m.papel === 'PRESIDENTE')?.nome ?? 'Presidente da Banca'}
+                  </div>
+                  <div className="text-muted">Assinatura do(a) Presidente</div>
+                </div>
+              </div>
             </div>
 
             <div className="d-flex justify-content-end gap-2 no-print">
