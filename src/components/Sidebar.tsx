@@ -105,8 +105,6 @@ export default function Sidebar() {
           </button>
         </div>
       </div>
-
-      <div className="sidebar-footer">Veredito · v1.0</div>
     </aside>
   );
 }

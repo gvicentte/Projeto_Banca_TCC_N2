@@ -95,7 +95,6 @@ export default function Login() {
         <HologramaCapelo ativo={hologramaAtivo} />
         <div className="login-capa-topo">
           <Logo tamanho={28} />
-          <span>Período 2026-2</span>
         </div>
 
         <div>
