@@ -102,9 +102,16 @@ export default function Professores() {
         );
         setFeedback({ tipo: 'success', texto: `Professor(a) ${nome} atualizado com sucesso!` });
       } else {
+        const emailFinal = (email || `${nome.toLowerCase().replace(/\s+/g, '.')}@univ.edu.br`).trim();
+        const existentes = await usuarioService.buscarPorEmail(emailFinal);
+        if (existentes.length > 0) {
+          setFeedback({ tipo: 'danger', texto: 'Já existe um usuário cadastrado com este e-mail.' });
+          setSalvando(false);
+          return;
+        }
         const usuarioCriado = await usuarioService.criar({
           nome,
-          email: email || `${nome.toLowerCase().replace(/\s+/g, '.')}@univ.edu.br`,
+          email: emailFinal,
           senha: '123',
           perfil: 'PROFESSOR',
           ativo: true,

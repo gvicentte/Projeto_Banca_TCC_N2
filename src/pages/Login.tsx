@@ -126,6 +126,13 @@ export default function Login() {
 
     setCarregando(true);
     try {
+      const existentes = await usuarioService.buscarPorEmail(email.trim());
+      if (existentes.length > 0) {
+        setErro('Já existe um usuário cadastrado com este e-mail.');
+        setCarregando(false);
+        return;
+      }
+
       const usuarioCriado = await usuarioService.criar({
         nome: nome.trim(),
         email: email.trim(),

@@ -102,6 +102,12 @@ export default function Alunos() {
         );
         setFeedback({ tipo: 'success', texto: `Aluno(a) ${nome} atualizado com sucesso!` });
       } else {
+        const existentes = await usuarioService.buscarPorEmail(email.trim());
+        if (existentes.length > 0) {
+          setFeedback({ tipo: 'danger', texto: 'Já existe um usuário cadastrado com este e-mail.' });
+          setSalvando(false);
+          return;
+        }
         const usuarioCriado = await usuarioService.criar({
           nome,
           email,
