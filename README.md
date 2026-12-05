@@ -43,7 +43,7 @@ npm run build
 | **Aluno** | Gabriel Vicentte dos Santos Ferreira | `gabrielvicentte@univ.edu.br` | `123` |
 | **Professor** | Prof. Dr. Roussian Di Ramos Alves Gaioso | `roussian@univ.edu.br` | `123` |
 | **Professor** | Profa. Dra. Carmen Cecilia Centeno | `Carmen.Cecilia@univ.edu.br` | `123` |
-| **Coordenador** | Profa. Helena Costa | `helena@univ.edu.br` | `123` |
+| **Coordenador** | Profa. Ana Flavia | `ana.flavia@univ.edu.br` | `123` |
 
 ---
 

@@ -29,8 +29,8 @@
     },
     {
       "id": 4,
-      "nome": "Prof. Dr. Rui Prado",
-      "email": "rui@univ.edu.br",
+      "nome": "Prof. Me. Daniel Correa da Silva",
+      "email": "daniel.correa@univ.edu.br",
       "senha": "123",
       "perfil": "PROFESSOR",
       "ativo": true,
@@ -38,8 +38,8 @@
     },
     {
       "id": 5,
-      "nome": "Profa. Helena Costa",
-      "email": "helena@univ.edu.br",
+      "nome": "Profa. Ana Flavia",
+      "email": "ana.flavia@univ.edu.br",
       "senha": "123",
       "perfil": "COORDENADOR",
       "ativo": true,

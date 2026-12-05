@@ -55,7 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         { id: 1, nome: 'Gabriel Vicentte dos Santos Ferreira', email: 'gabrielvicentte@univ.edu.br', perfil: 'ALUNO', ativo: true },
         { id: 2, nome: 'Prof. Dr. Roussian Di Ramos Alves Gaioso', email: 'roussian@univ.edu.br', perfil: 'PROFESSOR', ativo: true },
         { id: 3, nome: 'Profa. Dra. Carmen Cecilia Centeno', email: 'Carmen.Cecilia@univ.edu.br', perfil: 'PROFESSOR', ativo: true },
-        { id: 5, nome: 'Profa. Helena Costa', email: 'helena@univ.edu.br', perfil: 'COORDENADOR', ativo: true },
+        { id: 5, nome: 'Profa. Ana Flavia', email: 'ana.flavia@univ.edu.br', perfil: 'COORDENADOR', ativo: true },
       ];
       const found = mockUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
       if (found) {

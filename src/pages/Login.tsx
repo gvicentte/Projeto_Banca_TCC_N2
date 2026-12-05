@@ -27,7 +27,7 @@ const fimDoTitulo =
 const atalhos = [
   { email: 'gabrielvicentte@univ.edu.br', rotulo: 'Aluno' },
   { email: 'roussian@univ.edu.br', rotulo: 'Professor' },
-  { email: 'helena@univ.edu.br', rotulo: 'Coordenação' },
+  { email: 'ana.flavia@univ.edu.br', rotulo: 'Coordenação' },
 ];
 
 export default function Login() {
